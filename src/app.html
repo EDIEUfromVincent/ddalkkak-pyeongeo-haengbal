@@ -338,21 +338,20 @@ dialog.howto[open]{display:flex;flex-direction:column}
 .qk{font-size:12.5px;font-weight:900;color:var(--muted)}.qt{margin:6px 0 8px;font-size:15.5px}
 .qr{margin-top:8px;font-size:14px}.qfix{margin-top:4px;background:var(--accent-soft);border-radius:8px;padding:6px 8px}
 .tabs a.cls-tab b{background:var(--chalk);color:var(--chalk-ink)}
+.gbeh{display:grid;gap:8px}.gbrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gbrow b{width:40px;flex:none}.gbrow select{flex:1;min-width:180px;max-width:100%}
 </style>
 
 <header class="board pad">
   <div class="wrap">
     <div class="brand">
       <h1>딸깍 <span class="hl">평어·행발</span></h1>
-      <p><span class="badge">2026 기재요령(초) 기준</span>&nbsp; 학년·평가계획·행동 기준만 고르면 문장이 끝없이 나옵니다</p>
+      <p><span class="badge">2026 기재요령(초) 기준</span>&nbsp; 평가계획과 우리 반 결과만 넣으면 제미나이가 쓰고, 앱이 점검합니다</p>
     </div>
     <nav class="tabs" aria-label="메뉴">
-      <a href="#subject" data-tab="subject"><b>1</b>교과 평어</a>
-      <a href="#behavior" data-tab="behavior"><b>2</b>행동특성 및 종합의견</a>
-      <a href="#class" data-tab="class" class="cls-tab"><b>★</b>우리 반 한 번에</a>
-      <a href="#gemini" data-tab="gemini" class="gem-tab"><b>3</b>제미나이로 늘리기</a>
-      <a href="#check" data-tab="check"><b>4</b>내 평어 점검</a>
-      <a href="#guide" data-tab="guide"><b>5</b>2026 기재요령</a>
+      <a href="#class" data-tab="class" class="cls-tab"><b>1</b>우리 반 한 번에</a>
+      <a href="#gemini" data-tab="gemini" class="gem-tab"><b>2</b>제미나이로 후보 늘리기</a>
+      <a href="#check" data-tab="check"><b>3</b>내 평어 점검</a>
+      <a href="#guide" data-tab="guide"><b>4</b>2026 기재요령</a>
     </nav>
   </div>
 </header>
@@ -546,7 +545,7 @@ dialog.howto[open]{display:flex;flex-direction:column}
     <section id="v-guide" class="view" hidden>
       <div class="panel gemcheck" style="margin:0 0 14px">
         <div class="ph"><h3>✦ 이 기재요령을 제미나이에 먼저 알려 주기</h3></div>
-        <p class="lead" style="margin:0">아래 내용과 체크리스트 10가지, 수준 상한, 동시 검증 방법을 제미나이 새 채팅에 보냅니다. 그 채팅에서 <b>3번 탭의 2단계(시작)·더 만들기</b>를 이어 보내면 제미나이가 기재요령으로 검사하면서 후보를 만듭니다.</p>
+        <p class="lead" style="margin:0">아래 내용과 체크리스트 10가지, 수준 상한, 동시 검증 방법을 제미나이 새 채팅에 보냅니다. 그 채팅에서 <b>2번 탭(제미나이로 후보 늘리기)의 2단계(시작)·더 만들기</b>를 이어 보내면 제미나이가 기재요령으로 검사하면서 후보를 만듭니다.</p>
         <a class="gsend" id="guide-gem" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z" fill="currentColor"/></svg>기재요령 복사하고 제미나이 새 채팅 열기</a>
         <p class="hint" id="guide-gem-msg" style="text-align:center"></p>
       </div>
@@ -586,10 +585,11 @@ dialog.howto[open]{display:flex;flex-direction:column}
           <li>교과학습발달상황·행동특성 및 종합의견은 <b>시스템상 입력 가능한 범위에서 별도 글자 수 제한이 없습니다.</b></li>
           <li>교육정보시스템 단위는 바이트입니다. 한글 1자 3바이트, 영문·숫자 1바이트, 엔터 1바이트.</li>
           <li>카드와 표에 글자 수와 바이트를 함께 보여 줍니다.</li></ul></article>
-        <article class="gcard"><h3>이 앱이 문장을 만드는 규칙</h3><ul>
-          <li>교과: 학생마다 3문장 ① ◎ 평가의 기준 문장으로 강점 ② 다른 평가의 수업 장면·평가방법 ③ ○·△는 할 수 있는 것 → 다음 단계 기준 문장을 성장 방향으로, 모두 ◎이면 교과 전반 강점.</li>
-          <li>행발: 뛰어남 축으로 열기 → 나머지 축 → 성장 영역 → 강점 낱말로 총평. 축 3개면 약 150~250자.</li>
-          <li>반 전체를 쓸 때 학생마다 수십 개의 후보를 만들어 다른 학생과 4어절 겹침이 가장 적은 문장을 고릅니다.</li>
+        <article class="gcard"><h3>이 앱이 하는 일</h3><ul>
+          <li>문장은 <b>제미나이</b>가 씁니다. 앱은 평가계획·나이스 결과를 읽어 제미나이에 보낼 프롬프트를 만들고, 받은 글을 점검해 엑셀로 정리합니다.</li>
+          <li>교과: 학생마다 3문장 ① ◎ 평가의 강점 ② 다른 평가의 수행 과정(관찰 메모) ③ ○·△는 할 수 있는 것 → 성장 방향.</li>
+          <li>행발: 뛰어남으로 열기 → 다른 영역 → 성장 영역은 앞으로의 방향 → 강점으로 맺기. 꾸준함에는 최상급을 쓰지 않습니다.</li>
+          <li>학생 이름은 보내지 않고, 4어절 이상 겹침·기재 금지 낱말·수준에 맞지 않는 표현을 앱이 다시 셉니다.</li>
           <li>결과는 초안입니다. 나이스 입력 전 교사가 읽고 고칩니다.</li></ul></article>
       </div>
     </section>
@@ -641,10 +641,11 @@ const S=Object.assign({
 const save=()=>{if(S.plans&&S.items&&S.plans[S.itemsKey])S.plans[S.itemsKey]=S.items;store('ddalkkak-v1',S)};
 
 /* ------------------- 라우팅 ------------------- */
-const TABS=['subject','behavior','class','gemini','check','guide'];
+const TABS=['class','gemini','check','guide'];
+const OLD_VIEWS=['subject','behavior']; // 예전 규칙 엔진 화면: 쓰지 않음(숨김)
 function route(){
-  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'subject';
-  TABS.forEach(x=>{$('v-'+x).hidden=x!==t});
+  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'class';
+  TABS.forEach(x=>{$('v-'+x).hidden=x!==t});OLD_VIEWS.forEach(x=>{$('v-'+x).hidden=true});
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===t?'page':'false'));
 }
 window.addEventListener('hashchange',route);
@@ -1072,7 +1073,7 @@ $('c-go').addEventListener('click',()=>{
 });
 
 /* =================== 시작 =================== */
-/* =================== 제미나이로 무한 증식 (원형 → 키워드 → 증식) =================== */
+/* =================== 제미나이로 후보 늘리기 (자료 → 키워드 → 기재요령 → 늘리기) =================== */
 const H=window.HARNESS;
 const GEMINI_URL='https://gemini.google.com/app';
 S.gkind=S.gkind||'subject';S.gper=S.gper||5;S.gkw=S.gkw||{};S.gmine=S.gmine||{};
@@ -1096,7 +1097,7 @@ function kwPool(){
     (S.items||[]).forEach(r=>{String(r.m||'').split(/[,·/\s]+/).forEach(w=>{w=w.trim();if(w.length>=2&&w.length<=8)fromPlan.push(w)});String(r.a||'').split('/').forEach(w=>{w=w.trim();if(w.length>=2&&w.length<=14)fromPlan.push(w)})});
     return {plan:[...new Set(fromPlan)].slice(0,16),band:KW_SUBJ[E.band(S.sg)]};
   }
-  const p=profileStudent();const picked=p.items.map(it=>it.area);
+  const picked=['life','per','learn'].map(a=>(S.gbeh[a]||{}).area).filter(Boolean).concat(S.gbeh.growth?[S.gbeh.growth]:[]);
   return {plan:[...new Set(picked)],band:[...Object.values(E.AXES).flat().filter(a=>!picked.includes(a)),...E.TRAITS]};
 }
 function kwSel(){
@@ -1105,57 +1106,52 @@ function kwSel(){
   return S.gkw[k];
 }
 function mineList(){return String(S.gmine[S.gkind]||'').split(/[,\n、]+/).map(x=>maskNames(x.trim())).filter(Boolean)}
-function makeProto(){
-  if(S.gkind==='subject'){
-    const items=prepItems();const out=[];
-    items.forEach((it,i)=>['A','B','C'].forEach(lv=>{if(!(lv==='C'?(it.raw.C):true))return;try{const t=E.bankSentence(it,lv,'A',nextSeed());if(t)out.push({item:`평가${i+1}`,lv,text:t})}catch(e){}}));
-    return out;
-  }
-  const p=profileStudent();if(!p.items.length)return [];
-  const res=[];for(let k=0;k<2;k++){const r=E.behaviorComment({items:p.items,traits:p.traits,memo:''},S.bg,{seed:nextSeed()});if(r)res.push(r.text)}
-  return res;
-}
+function makeProto(){return []} // 앱 안 규칙 문장(원형)은 쓰지 않음: 제미나이가 기준에서 바로 씀
 function gCtx(){
-  const base={kind:S.gkind,per:S.gper,keywords:kwSel(),mine:mineList(),protos:gProto||[]};
+  const base={kind:S.gkind,per:S.gper,keywords:kwSel(),mine:mineList(),protos:[]};
   if(S.gkind==='subject'){ensureItems();return Object.assign(base,{grade:S.sg,sem:S.ss,subject:S.sj,items:S.items||[],limit:S.limit||0})}
-  const p=profileStudent();const bk=E.BANK[bandOf()]||{};
-  return Object.assign(base,{grade:S.bg,profile:{items:p.items.map(it=>({area:it.area,level:it.level,behText:it.custom||((bk[it.area]||[])[it.beh||0]||'')})),traits:p.traits}});
+  const bk=E.BANK[E.band(S.bg)]||{};const items=['life','per','learn'].map(a=>S.gbeh[a]).filter(v=>v&&v.area).map(v=>({area:v.area,level:v.lv||'뛰어남',behText:v.beh>=0?(bk[v.area]||[])[v.beh]||'':''}));
+  if(S.gbeh.growth)items.push({area:S.gbeh.growth,level:'성장',behText:''});
+  return Object.assign(base,{grade:S.bg,profile:{items,traits:[]}});
 }
 
 const ICON_GEM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z" fill="currentColor"/></svg>';
 function renderProg(){
-  const names=['원형 확인','키워드 더하기','기재요령 → 무한 증식'];
+  const names=['자료 넣기','키워드 더하기','기재요령 → 늘리기'];
   $('g-prog').innerHTML=names.map((t,i)=>`<span class="${gw===i+1?'on':gw>i+1?'ok':''}"><b>${gw>i+1?'✓':i+1}</b>${t}</span>`).join('');
 }
 function renderG(){renderProg();({1:renderG1,2:renderG2,3:renderG3})[gw]()}
 function bigPick(name,opts,cur){return `<div class="gbig" data-pick="${name}">${opts.map(([v,t,d])=>`<button type="button" data-v="${v}" aria-pressed="${v===cur}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`}
+S.gbeh=S.gbeh||{};
 function renderG1(){
-  if(!gProto)gProto=makeProto();
   const sub=S.gkind==='subject';let body='';
   if(sub){
-    ensureItems();const own=S.plans&&S.plans[planKey()];
-    const byItem={};gProto.forEach(p=>{(byItem[p.item]=byItem[p.item]||{})[p.lv]=p.text});
-    body=`<div class="gsum">${S.sg}학년 ${S.ss}학기 <b>${esc(S.sj)}</b> · 평가 ${(S.items||[]).length}개 · ${own?'<b>우리 학교 평가계획</b>':'예시 평가계획'} &nbsp;<a href="#subject">1번 탭에서 ${own?'평가계획 고치기':'우리 학교 평가계획 붙여넣기'} →</a></div>
-      ${(S.items||[]).length?`<div class="tw" style="margin-top:10px;max-height:460px;overflow:auto"><table class="gtab"><thead><tr><th>평가</th><th>상</th><th>중</th><th>하</th></tr></thead><tbody>${(S.items||[]).map((r,i)=>{const o=byItem['평가'+(i+1)]||{};return `<tr><td class="no" title="${esc(r.e)}">평가${i+1}<div class="hint" style="margin:2px 0 0;font-weight:500;max-width:150px">${esc((r.e||'').slice(0,40))}</div></td>${['A','B','C'].map(l=>`<td>${o[l]?esc(o[l]):'<span class="hint">기준 문장 없음</span>'}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>`:'<div class="warnbox" style="margin-top:8px">평가계획이 비어 있습니다. 1번 탭에서 붙여 넣어 주세요.</div>'}`;
+    const items=S.items||[];
+    body=planBoxHTML(2)+(items.length?`<div class="gq"><h3><span class="n">4</span>제미나이가 따를 기준</h3><p class="hint" style="margin:0 0 8px">제미나이는 이 <b>상·중·하 기준</b>을 근거로 후보를 씁니다.</p><div class="tw" style="max-height:380px;overflow:auto"><table class="gtab"><thead><tr><th>평가</th><th>상</th><th>중</th><th>하</th></tr></thead><tbody>${items.map((r,i)=>`<tr><td class="no">평가${i+1}<div class="hint" style="margin:2px 0 0;font-weight:500;max-width:150px">${esc((r.e||'').slice(0,40))}</div></td><td>${esc(r.A||'')}</td><td>${esc(r.B||'')}</td><td>${esc(r.C||'')||'<span class="hint">없음</span>'}</td></tr>`).join('')}</tbody></table></div></div>`:'');
   }else{
-    const p=profileStudent();
-    body=`<div class="gsum">${S.bg}학년 · 행동 기준: ${p.items.map(it=>`<b>${esc(it.area)}</b>(${it.level})`).join(', ')||'없음'} &nbsp;<a href="#behavior">2번 탭에서 행동 기준 바꾸기 →</a></div>
-      ${gProto.length?gProto.map(t=>`<div class="gsum" style="background:var(--surface);border:1px solid var(--line);font-size:15px;line-height:1.75">${esc(t)}</div>`).join(''):'<div class="warnbox" style="margin-top:8px">2번 탭에서 행동 기준을 하나 이상 골라 주세요.</div>'}`;
+    const f=S.gbeh;const lv=ax=>`<select data-gb="${ax}" data-gblv="1" aria-label="${AXK[ax]} 정도"><option${(f[ax]||{}).lv!=='꾸준함'?' selected':''}>뛰어남</option><option${(f[ax]||{}).lv==='꾸준함'?' selected':''}>꾸준함</option></select>`;
+    body=`<div class="gq"><h3><span class="n">2</span>학년</h3><select data-gb="bg" aria-label="학년">${[1,2,3,4,5,6].map(g=>`<option value="${g}"${g===S.bg?' selected':''}>${g}학년</option>`).join('')}</select></div>
+    <div class="gq"><h3><span class="n">3</span>어떤 모습의 행발을 늘릴까요?</h3>
+      <p class="hint" style="margin:0 0 8px">영역마다 하나씩 고르고 정도를 정하세요. 고르지 않은 영역은 제미나이가 다양하게 섞어 씁니다.</p>
+      <div class="gbeh">${['life','per','learn'].map(ax=>`<div class="gbrow"><b>${AXK[ax]}</b><select data-gb="${ax}" aria-label="${AXK[ax]} 영역">${bOpt(ax,f[ax])}</select>${f[ax]&&f[ax].area?lv(ax):''}</div>`).join('')}
+      <div class="gbrow"><b>성장</b><select data-gb="growth" aria-label="성장 영역"><option value="">— 고르지 않음 —</option>${Object.values(E.AXES).flat().map(a=>`<option${a===f.growth?' selected':''}>${esc(a)}</option>`).join('')}</select></div></div></div>`;
   }
   $('g-screen').innerHTML=`
     <div class="gq"><h3><span class="n">1</span>무엇을 늘릴까요?</h3>${bigPick('kind',[['subject','교과 평어','평가마다 상·중·하 후보 문장'],['behavior','행동특성 및 종합의견','고르기만 하면 되는 행발 문단']],S.gkind)}</div>
-    <div class="gq"><h3><span class="n">2</span>이 앱이 만든 원형</h3>
-      <p class="hint" style="margin:0 0 8px">제미나이는 이 원형의 <b>수준과 형식</b>을 따르되 표현은 새로 씁니다. 학생 번호와 이름은 필요 없습니다.</p>
-      ${body}
-      <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="g-reproto">원형 다시 뽑기</button></div></div>
+    ${body}
     <div class="gnext"><button class="cta" id="g-next1" type="button"><span>다음: 키워드 더하기</span></button></div>`;
 }
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.gb;if(!k)return;
+  if(k==='bg'){S.bg=+t.value}else if(k==='growth'){S.gbeh.growth=t.value}
+  else if(t.dataset.gblv){if(S.gbeh[k])S.gbeh[k].lv=t.value}
+  else{const [a,i]=t.value.split('|');S.gbeh[k]=a?{area:a,beh:+i,lv:(S.gbeh[k]||{}).lv||'뛰어남'}:null}
+  save();if(!t.dataset.gblv)renderG1()});
 function renderG2(){
   const pool=kwPool(),sel=kwSel(),sub=S.gkind==='subject';
   const chips=list=>list.map(w=>`<button class="chip" type="button" data-kw="${esc(w)}" aria-pressed="${sel.includes(w)}">${esc(w)}</button>`).join('');
   $('g-screen').innerHTML=`
     <div class="gq"><h3><span class="n">1</span>${sub?`${E.band(S.sg).replace('-','~')}학년군에 맞는 키워드`:`${E.band(S.bg).replace('-','~')}학년군 행동 영역·특성`}</h3>
-      ${pool.plan.length?`<p class="hint" style="margin:0 0 6px"><b>${sub?'우리 평가계획에서':'2번 탭에서 고른 영역'}</b></p><div class="chips">${chips(pool.plan)}</div>`:''}
+      ${pool.plan.length?`<p class="hint" style="margin:0 0 6px"><b>${sub?'우리 평가계획에서':'1단계에서 고른 영역'}</b></p><div class="chips">${chips(pool.plan)}</div>`:''}
       <p class="hint" style="margin:10px 0 6px"><b>${sub?'학년 수준 학습 모습':'더 넣을 영역·특성'}</b></p><div class="chips">${chips(pool.band)}</div>
       <p class="hint">누르면 넣고, 다시 누르면 뺍니다. 지금 <b>${sel.length}개</b>를 넣었습니다.</p></div>
     <div class="gq"><h3><span class="n">2</span>선생님이 더할 키워드 <small style="font-weight:500;color:var(--muted)">선택</small></h3>
@@ -1165,7 +1161,7 @@ function renderG2(){
       <div class="gopt"><label for="g-per">${sub?'평가·수준마다':'한 번에'}</label><select id="g-per">${[3,5,8].map(v=>`<option value="${v}"${v===S.gper?' selected':''}>${sub?v+'개씩':v*2+'개'}</option>`).join('')}</select>
       ${sub?`<span class="hint" style="margin:0">평가 ${(S.items||[]).length}개 × 상중하 3 × ${S.gper}개 = <b>${(S.items||[]).length*3*S.gper}문장</b></span>`:''}</div>
       ${sub?`<div class="gopt"><label for="g-limit">문장 글자 수 한도</label><input id="g-limit" type="number" min="0" step="10" inputmode="numeric" placeholder="없음" value="${S.limit||''}" style="width:96px"></div>`:''}</div>
-    <div class="gnext"><button class="btn" id="g-back" type="button">← 원형</button><button class="cta" id="g-next2" type="button"><span>다음: 제미나이로 보내기</span></button></div>`;
+    <div class="gnext"><button class="btn" id="g-back" type="button">← 자료 넣기</button><button class="cta" id="g-next2" type="button"><span>다음: 제미나이로 보내기</span></button></div>`;
 }
 function focusOpts(){
   if(S.gkind==='subject'){const n=(S.items||[]).length;const o=[['all','전체 (평가마다 상·중·하)'],['상 수준','상만'],['중 수준','중만'],['하 수준','하만']];for(let i=1;i<=n;i++)['상','중','하'].forEach(l=>o.push([`평가${i}의 ${l} 수준`,`평가${i} · ${l}`]));return o}
@@ -1177,7 +1173,7 @@ function renderG3(){
   $('g-screen').innerHTML=`
     <div class="gcur">
       <div class="top"><span class="no">1단계</span><div><div class="of">새 채팅에서 한 번 · 제미나이 맞추기</div><h3>2026 기재요령 기준 먼저 보내기</h3></div></div>
-      <p class="goal">5번 탭의 <b>2026 기재요령</b>과 체크리스트 10가지, 수준 상한, <b>동시 검증 방법</b>을 먼저 보냅니다. 제미나이는 아직 후보를 쓰지 않고 <b>"기재요령 기준 준비 완료"</b>와 지킬 것 5가지만 답합니다.</p>
+      <p class="goal">4번 탭의 <b>2026 기재요령</b>과 체크리스트 10가지, 수준 상한, <b>동시 검증 방법</b>을 먼저 보냅니다. 제미나이는 아직 후보를 쓰지 않고 <b>"기재요령 기준 준비 완료"</b>와 지킬 것 5가지만 답합니다.</p>
       <a class="gsend${gSetup?' again':''}" id="g-setup" href="${GEMINI_URL}" target="_blank" rel="noopener noreferrer">${ICON_GEM}${gSetup?'다시 복사하고 새 채팅 열기':'기재요령 복사하고 제미나이 새 채팅 열기'}</a>
       ${gSetup?'<div class="gwait"><b>제미나이 입력창에 붙여넣고(Ctrl+V · ⌘V) 보내세요.</b><br>"기재요령 기준 준비 완료"라는 답이 오면 아래 <b>2단계</b>로 가세요. 창은 그대로 둡니다.</div>':''}
       <details><summary>보낼 내용 보기 · ${su.length.toLocaleString()}자</summary><pre>${esc(su)}</pre></details>
@@ -1202,7 +1198,7 @@ function renderG3(){
       <div id="g-xc"></div>
     </div>
     <div class="gextra">
-      <div class="gq"><h3>고른 다음에는</h3><p>위 교차 검증을 거친 후보를 학생에게 나눠 붙인 뒤, <b>4번 탭</b>에서 학생별 최종본을 한 번 더 점검하세요.</p><a class="btn pri" href="#check" style="display:inline-block;text-decoration:none">4번 점검 탭으로 →</a></div>
+      <div class="gq"><h3>고른 다음에는</h3><p>위 교차 검증을 거친 후보를 학생에게 나눠 붙인 뒤, <b>3번 점검 탭</b>에서 학생별 최종본을 한 번 더 점검하세요.</p><a class="btn pri" href="#check" style="display:inline-block;text-decoration:none">3번 점검 탭으로 →</a></div>
       <div class="gq"><h3>조건을 바꾸려면</h3><p>키워드나 개수를 바꾸면 시작 프롬프트도 바뀝니다. 새 채팅에서 다시 시작하세요.</p><button class="btn" type="button" id="g-back3">← 키워드 바꾸기</button></div>
     </div>`;
   renderXC();
@@ -1213,8 +1209,7 @@ $('g-screen').addEventListener('click',e=>{
   const kw=e.target.closest('[data-kw]');
   if(kw){const sel=kwSel();const w=kw.dataset.kw;const i=sel.indexOf(w);if(i>=0)sel.splice(i,1);else sel.push(w);save();return renderG2()}
   const id=(e.target.closest('[id]')||{}).id;
-  if(id==='g-reproto'){gProto=makeProto();return renderG1()}
-  if(id==='g-next1'){if(!gProto.length){toast(S.gkind==='subject'?'평가계획을 먼저 넣어 주세요':'2번 탭에서 행동 기준을 골라 주세요');return}gw=2;renderG();return window.scrollTo({top:0,behavior:'smooth'})}
+    if(id==='g-next1'){if(S.gkind==='subject'?!(S.items||[]).length:!gCtx().profile.items.length){toast(S.gkind==='subject'?'평가계획을 먼저 넣어 주세요':'영역을 하나 이상 골라 주세요');return}gw=2;renderG();return window.scrollTo({top:0,behavior:'smooth'})}
   if(id==='g-back'){gw=1;return renderG()}
   if(id==='g-back3'){gw=2;return renderG()}
   if(id==='g-next2'){gw=3;gRound=1;gSent=false;gSetup=false;renderG();return window.scrollTo({top:0,behavior:'smooth'})}
@@ -1230,7 +1225,7 @@ $('g-screen').addEventListener('change',e=>{
 });
 window.addEventListener('hashchange',()=>{if(location.hash==='#gemini'){gProto=null;if(gw!==3)renderG()}});
 
-/* ---- 3번 탭: 교차 검증 (① 같은 채팅에서 역할 바꿔 점검 → ② 다른 AI가 처음 보는 눈으로 점검) ---- */
+/* ---- 2번 탭: 교차 검증 (① 같은 채팅에서 역할 바꿔 점검 → ② 다른 AI가 처음 보는 눈으로 점검) ---- */
 let xcScope='last',xcPaste='';
 const OTHER_AI=[
   {id:'chatgpt',name:'ChatGPT',url:'https://chatgpt.com/',color:'#10a37f'},
@@ -1276,6 +1271,27 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='xc-in'){xcPaste=e.target.value;const pre=e.target.closest('.xc-step').querySelector('details pre');if(pre)pre.textContent=H.otherCheck(gCtx(),maskNames(xcPaste))}});
 document.addEventListener('change',e=>{if(e.target.id==='xc-scope'){xcScope=e.target.value;renderXC()}});
+
+/* ---- 공용: 학년·학기·과목 + 평가계획 넣기 (한글 파일 / 표 붙여넣기) ---- */
+function planBoxHTML(n){
+  ensureItems();const own=S.plans&&S.plans[planKey()];const items=S.items||[];
+  const subs=SUBJ_ORDER.filter(j=>DATA.plan.some(r=>r.g===S.sg&&r.s===S.ss&&r.j===j)||(S.plans&&S.plans[`${S.sg}-${S.ss}-${j}`]));
+  return `<div class="gq"><h3><span class="n">${n}</span>학년 · 학기 · 과목</h3>
+      <div class="row"><select data-pb="sg" aria-label="학년">${[1,2,3,4,5,6].map(g=>`<option value="${g}"${g===S.sg?' selected':''}>${g}학년</option>`).join('')}</select><select data-pb="ss" aria-label="학기">${[1,2].map(x=>`<option value="${x}"${x===S.ss?' selected':''}>${x}학기</option>`).join('')}</select><select data-pb="sj" aria-label="과목">${subs.map(j=>`<option${j===S.sj?' selected':''}>${j}</option>`).join('')}</select></div></div>
+    <div class="gq"><h3><span class="n">${n+1}</span>평가계획 <small style="font-weight:500;color:var(--muted)">${own?'<b style="color:var(--accent)">우리 학교 계획</b>':'예시 계획(우리 학교 것으로 바꿔 주세요)'} · 평가 ${items.length}개</small></h3>
+      <label class="drop"><input type="file" data-pb="hwpx" accept=".hwpx,.hwp" hidden><b>📄 평가계획 한글 파일(.hwpx) 넣기</b><span>학년 평가계획 파일 하나면 모든 과목이 한 번에 들어갑니다</span></label>
+      ${cPlanMsg?`<p class="cmsg">${cPlanMsg}</p>`:''}
+      <details class="cmore"><summary>한글 파일이 없으면: 표를 복사해 붙이기</summary><p class="hint">엑셀·한글의 평가계획 표를 <b>칸째로 복사</b>해 붙이세요. <b>성취기준 · 평가요소 · 평가방법 · 상 · 중 · 하</b> 칸을 찾습니다.</p><textarea data-pb="paste" style="min-height:100px" placeholder="성취기준	평가요소	평가방법	잘함	보통	노력요함"></textarea><button class="btn pri" type="button" data-pb="go" style="margin-top:6px">${esc(S.sj)} 평가계획으로 넣기</button></details>
+      <details class="cmore"><summary>평가 ${items.length}개 보기</summary><ol>${items.map(it=>`<li>${esc(it.e||it.std)}</li>`).join('')}</ol></details></div>`;
+}
+function planRefresh(){renderC();renderG()}
+document.addEventListener('change',async e=>{const t=e.target,k=t.dataset&&t.dataset.pb;if(!k)return;
+  if(k==='hwpx'&&t.files[0]){await readHwpx(t.files[0]);t.value='';return}
+  if(k==='sg'||k==='ss'){S[k]=+t.value;fixSubj()}else if(k==='sj')S.sj=t.value;else return;
+  S.itemsKey='';cPlanMsg='';ensureItems();save();gProto=null;planRefresh()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pb="go"]');if(!b)return;const ta=b.parentElement.querySelector('[data-pb="paste"]');const got=parsePlan(ta.value);
+  if(!got.length){cPlanMsg='<span style="color:var(--warn)">상·중·하 칸을 찾지 못했습니다. 표를 칸째로 복사해 주세요.</span>';return planRefresh()}
+  S.items=got;S.itemsKey=planKey();S.levels={};S.plans=Object.assign({},S.plans,{[planKey()]:got});save();cPlanMsg=`✓ ${esc(S.sj)} 평가 ${got.length}개를 우리 학교 계획으로 넣었습니다.`;planRefresh()});
 
 /* =================== ★ 우리 반 한 번에 (제미나이가 학생별 완성본) =================== */
 const CBATCH=10;
@@ -1330,9 +1346,9 @@ async function readNeisFile(file){
 /* ---- 평가계획 한글(.hwpx) 읽기: 표를 찾아 과목별 평가로 ---- */
 const CODE_SUBJ={'국':'국어','수':'수학','사':'사회','과':'과학','영':'영어','도':'도덕','체':'체육','음':'음악','미':'미술','실':'실과','바':'통합교과','슬':'통합교과','즐':'통합교과'};
 async function readHwpx(file){
-  if(/\.hwp$/i.test(file.name)){cPlanMsg='<span style="color:var(--warn)">.hwp 파일은 읽을 수 없습니다. 한글에서 <b>다른 이름으로 저장 → HWPX</b>로 바꿔 넣어 주세요.</span>';return renderC()}
+  if(/\.hwp$/i.test(file.name)){cPlanMsg='<span style="color:var(--warn)">.hwp 파일은 읽을 수 없습니다. 한글에서 <b>다른 이름으로 저장 → HWPX</b>로 바꿔 넣어 주세요.</span>';return planRefresh()}
   if(!(await needLib(JSZIP_URL,'JSZip')))return;
-  let zip;try{zip=await JSZip.loadAsync(await file.arrayBuffer())}catch(e){cPlanMsg='<span style="color:var(--warn)">한글 파일을 열지 못했습니다.</span>';return renderC()}
+  let zip;try{zip=await JSZip.loadAsync(await file.arrayBuffer())}catch(e){cPlanMsg='<span style="color:var(--warn)">한글 파일을 열지 못했습니다.</span>';return planRefresh()}
   const secs=Object.keys(zip.files).filter(n=>/Contents\/section\d+\.xml$/i.test(n)).sort();
   const tables=[];
   for(const nm of secs){
@@ -1353,12 +1369,12 @@ async function readHwpx(file){
   }
   const bySubj={};let found=0;
   tables.forEach(t=>{const items=parsePlan(t);if(!items.length)return;const k=(items.find(it=>it.c)||{}).c;const sj=k?CODE_SUBJ[(k.match(/^\d{1,2}([가-힣])/)||[])[1]]:'';const key=sj||'?';(bySubj[key]=bySubj[key]||[]).push(...items);found+=items.length});
-  if(!found){cPlanMsg='<span style="color:var(--warn)">상·중·하(잘함·보통·노력요함) 기준이 있는 표를 찾지 못했습니다. 1번 탭에서 표를 복사해 붙여 넣어 주세요.</span>';return renderC()}
+  if(!found){cPlanMsg='<span style="color:var(--warn)">상·중·하(잘함·보통·노력요함) 기준이 있는 표를 찾지 못했습니다. 아래 ‘표를 복사해 붙이기’를 써 주세요.</span>';return planRefresh()}
   S.plans=S.plans||{};const names=[];
   Object.entries(bySubj).forEach(([sj,items])=>{const s2=sj==='?'?S.sj:sj;S.plans[`${S.sg}-${S.ss}-${s2}`]=items;names.push(`${s2} ${items.length}개`)});
-  S.itemsKey='';ensureItems();S.levels={};save();renderSubjectSetup();
+  S.itemsKey='';ensureItems();S.levels={};save();
   cPlanMsg=`✓ <b>${esc(file.name)}</b>에서 평가를 찾아 넣었습니다: ${names.map(esc).join(', ')} (${S.sg}학년 ${S.ss}학기)`;
-  renderC();
+  planRefresh();
 }
 
 /* ---- 행발 입력 양식 ---- */
@@ -1438,13 +1454,7 @@ function renderC1(){
     ensureItems();const own=S.plans&&S.plans[planKey()];const subs=SUBJ_ORDER.filter(j=>DATA.plan.some(r=>r.g===S.sg&&r.s===S.ss&&r.j===j)||(S.plans&&S.plans[`${S.sg}-${S.ss}-${j}`]));
     const items=S.items||[];let grid='';
     for(let no=1;no<=S.n;no++){const L=S.levels[no]||[];grid+=`<tr><td class="no">${no}</td>${items.map((_,j)=>`<td style="text-align:center"><button type="button" class="cell ${L[j]||''}" data-cno="${no}" data-cj="${j}" aria-label="${no}번 평가${j+1}">${L[j]?SYM[L[j]]:'·'}</button></td>`).join('')}<td><input class="memo" data-cmemo="${no}" value="${esc(S.memos[no]||'')}" placeholder="있으면 한 줄 (이름 X)"></td></tr>`}
-    body=`
-    <div class="gq"><h3><span class="n">2</span>학년 · 학기 · 과목</h3>
-      <div class="row"><select id="c-sg">${[1,2,3,4,5,6].map(g=>`<option value="${g}"${g===S.sg?' selected':''}>${g}학년</option>`).join('')}</select><select id="c-ss">${[1,2].map(s=>`<option value="${s}"${s===S.ss?' selected':''}>${s}학기</option>`).join('')}</select><select id="c-sj">${subs.map(j=>`<option${j===S.sj?' selected':''}>${j}</option>`).join('')}</select></div></div>
-    <div class="gq"><h3><span class="n">3</span>평가계획 <small style="font-weight:500;color:var(--muted)">${own?'우리 학교 계획':'예시 계획'} · 평가 ${items.length}개</small></h3>
-      <label class="drop"><input type="file" id="c-hwpx" accept=".hwpx,.hwp" hidden><b>📄 평가계획 한글 파일(.hwpx) 넣기</b><span>학년 평가계획 파일 하나면 모든 과목이 한 번에 들어갑니다</span></label>
-      ${cPlanMsg?`<p class="cmsg">${cPlanMsg}</p>`:''}
-      <details class="cmore"><summary>평가 ${items.length}개 보기</summary><ol>${items.map(it=>`<li>${esc(it.e||it.std)}</li>`).join('')}</ol><p class="hint">표를 복사해 붙이려면 <a href="#subject">1번 탭</a>의 "우리 학교 평가계획 붙여넣기"를 쓰세요.</p></details></div>
+    body=planBoxHTML(2)+`
     <div class="gq"><h3><span class="n">4</span>나이스 평가 결과</h3>
       <label class="drop"><input type="file" id="c-neis" accept=".xlsx,.xls,.csv" hidden><b>📊 나이스 교과평가 엑셀 넣기</b><span>나이스 → 교과평가(교과별) 출력 → 엑셀로 받은 파일. 이름 칸은 읽지 않습니다</span></label>
       ${cFileMsg?`<p class="cmsg">${cFileMsg}</p>`:''}
@@ -1520,9 +1530,6 @@ $('v-class').addEventListener('click',e=>{
 $('v-class').addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='c-neis'&&t.files[0]){ensureItems();await readNeisFile(t.files[0]);t.value=''}
-  else if(t.id==='c-hwpx'&&t.files[0]){await readHwpx(t.files[0]);t.value=''}
-  else if(t.id==='c-sg'||t.id==='c-ss'){S[t.id==='c-sg'?'sg':'ss']=+t.value;fixSubj();S.itemsKey='';ensureItems();renderSubjectSetup();renderC1()}
-  else if(t.id==='c-sj'){S.sj=t.value;S.itemsKey='';ensureItems();renderSubjectSetup();renderC1()}
   else if(t.id==='c-n'){S.n=Math.max(1,Math.min(40,+t.value||25));save();renderC1()}
   else if(t.id==='c-bg'){S.bg=+t.value;save();renderC1()}
   else if(t.id==='c-bn'){S.bn=Math.max(1,Math.min(40,+t.value||25));save();renderC1()}
@@ -1535,7 +1542,7 @@ $('v-class').addEventListener('change',async e=>{
 $('v-class').addEventListener('input',e=>{const t=e.target;if(t.dataset.cmemo){S.memos[t.dataset.cmemo]=t.value;save()}if(t.dataset.bmemo){const f=S.bform[t.dataset.bf]=S.bform[t.dataset.bf]||{};f.memo=t.value;save()}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#class')renderC()});
 
-/* ---- 4번 탭: 검토 연습 ---- */
+/* ---- 3번 탭: 검토 연습 ---- */
 const QUIZ=[
   {k:'교과 · 국어 · 읽기 결과 ○ 보통',t:'이야기를 읽을 때 인물의 마음을 누구보다 탁월하게 살려 읽는 능력이 돋보임.',a:0,why:'보통(○)인데 "누구보다 탁월하게", "돋보임"으로 결과보다 높게 썼습니다. 다른 학생과 비교하는 말도 쓰지 않습니다.',fix:'인물의 마음을 생각하며 이야기를 실감 나게 읽으려고 노력함.'},
   {k:'교과 · 수학 · 분수 결과 ◎ 잘함',t:'수학 학원에서 미리 배운 방법으로 분모가 같은 분수의 덧셈을 정확하게 계산함.',a:1,why:'사교육(학원)은 기재할 수 없습니다. 결과(◎)에 맞게 "정확하게"는 써도 됩니다.',fix:'그림과 수직선으로 분수의 크기를 나타내며 분모가 같은 분수의 덧셈을 정확하게 계산함.'},
@@ -1546,7 +1553,7 @@ const QOPT=['결과보다 높게 씀','기재하면 안 되는 내용','노력�
 function renderQuiz(){const box=$('c-quiz');if(!box)return;box.innerHTML=QUIZ.map((q,i)=>`<div class="qz" data-q="${i}"><div class="qk">초안 ${i+1} · ${esc(q.k)}</div><p class="qt">${esc(q.t)}</p><div class="qo">${QOPT.map((o,j)=>`<button type="button" class="chip" data-qa="${j}">${o}</button>`).join('')}</div><div class="qr" hidden></div></div>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b)return;const w=b.closest('[data-q]');const q=QUIZ[+w.dataset.q];const ok=+b.dataset.qa===q.a;w.querySelectorAll('[data-qa]').forEach(x=>{x.setAttribute('aria-pressed',String(+x.dataset.qa===q.a));x.disabled=true});const r=w.querySelector('.qr');r.hidden=false;r.innerHTML=`<b style="color:${ok?'var(--A)':'var(--warn)'}">${ok?'맞았습니다.':'정답: '+QOPT[q.a]}</b> ${esc(q.why)}<div class="qfix">고친 예: ${esc(q.fix)}</div>`});
 
-/* ---- 4번 탭: 제미나이 최종 점검 ---- */
+/* ---- 3번 탭: 제미나이 최종 점검 ---- */
 function checkKind(){return document.querySelector('#c-kind [aria-pressed="true"]')?.dataset.v||'subject'}
 $('c-kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#c-kind button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 $('c-gem').addEventListener('click',e=>{
@@ -1555,44 +1562,12 @@ $('c-gem').addEventListener('click',e=>{
   copy(H.checkPrompt({kind:checkKind(),text}));
   $('c-gem-msg').innerHTML=names.length?`이름으로 보이는 말(${names.map(esc).join(', ')})은 ○○로 가려서 복사했습니다.`:'복사했습니다. 제미나이 입력창에 붙여 넣으세요.';
 });
-$('guide-gem').addEventListener('click',()=>{copy(H.setup());gSetup=true;$('guide-gem-msg').innerHTML='복사했습니다. 제미나이 입력창에 붙여 넣고, "준비 완료" 답이 오면 <a href="#gemini">3번 탭</a>의 2단계로 가세요.'});
+$('guide-gem').addEventListener('click',()=>{copy(H.setup());gSetup=true;$('guide-gem-msg').innerHTML='복사했습니다. 제미나이 입력창에 붙여 넣고, "준비 완료" 답이 오면 <a href="#gemini">2번 탭</a>의 2단계로 가세요.'});
 $('c-checklist').innerHTML=H.CHECK.map(c=>`<li><b>${esc(c.t)}</b> <span class="hint" style="margin:0">${esc(c.p)}</span><div style="font-size:13.5px;color:var(--muted)">${esc(c.d)}</div></li>`).join('');
 
 /* ---- 단계별 사용 예시: 처음 들어온 탭은 먼저 보여 주고, 위 버튼으로 언제든 다시 봄 ---- */
 const HOWTO={
-  subject:{name:'1 교과 평어',hint:'<b>우리 학교 평가계획</b>을 붙이면 평가마다 <b>상·중·하</b> 평어 후보가 끝없이 나옵니다.',steps:[
-    {t:'학년·학기·과목을 고릅니다',d:'왼쪽 <b>①학년·학기, ②과목</b>을 누르면 그 학기 예시 평가계획이 먼저 채워집니다.',v:`
-      <p class="lbl">① 학년·학기</p><div class="pills"><span>1</span><span>2</span><span class="on">3학년</span><span>4</span><span>5</span><span>6</span>&nbsp;<span class="on">1학기</span><span>2학기</span></div>
-      <p class="lbl">② 과목</p><div class="pills"><span class="on">국어</span><span>사회</span><span>수학</span><span>과학</span><span>체육</span><span>…</span></div>`},
-    {t:'우리 학교 평가계획을 붙여 넣습니다',d:'학기 초에 만든 엑셀·한글 표를 <b>칸째로 복사</b>해 ③의 <b>📋 우리 학교 평가계획 붙여넣기</b>에 붙이고 <b>평가계획으로 바꾸기</b>를 누릅니다.',v:`
-      <table class="xl"><tr><th>성취기준</th><th>평가요소</th><th>방법</th><th>상</th><th>중</th><th>하</th></tr>
-      <tr><td>[4국01-02]</td><td>회의에서 의견 조정하기</td><td>관찰</td><td>의견을 조정하며 참여함</td><td>의견을 말하며 참여함</td><td>도움을 받아 의견을 말함</td></tr>
-      <tr><td>[4국02-02]</td><td>중심 생각 요약하기</td><td>서술형</td><td>…</td><td>…</td><td>…</td></tr></table>
-      <div class="arrow">⬇ 붙여넣기 → 평가계획으로 바꾸기</div>
-      <div class="card"><span class="tag">평가1</span>[4국01-02] 회의에서 의견 조정하기</div><div class="card"><span class="tag">평가2</span>[4국02-02] 중심 생각 요약하기 <span class="hint" style="margin:0">· 우리 학교 계획</span></div>`},
-    {t:'딸깍! 상·중·하별 후보가 나옵니다',d:'<b>문장 뱅크</b>를 열면 평가마다 ◎·○·△ 후보 문장이 나오고, <b>더 만들기</b>로 끝없이 늘어납니다. ○·△에는 최상급을 쓰지 않습니다.',v:`
-      <table><tr><th>평가1</th><th>후보 문장</th></tr>
-      <tr><td class="lv">상 ◎</td><td>회의 주제에 맞게 의견을 내고 서로 다른 의견을 조정하며 회의에 참여함.</td></tr>
-      <tr><td class="lv">중 ○</td><td>회의에서 자신의 의견을 말하고 친구의 의견을 들으며 참여함.</td></tr>
-      <tr><td class="lv">하 △</td><td>도움을 받아 회의에서 자신의 의견을 말하기 시작함.</td></tr></table>`},
-    {t:'골라서 학생에게 나눠 줍니다',d:'학생마다 평가별 후보를 하나씩 골라 이어 붙이면 평어가 됩니다. <b>우리 반 결과로 쓰기</b>에 나이스 결과(이름 열은 지우고)를 붙이면 반 전체를 한 번에 만듭니다.',v:`
-      <div class="pills"><span class="ck">평가1 ○</span><span>＋</span><span class="ck">평가2 ◎</span></div>
-      <div class="card"><span class="cp">복사</span>회의에서 자신의 의견을 말하고 친구의 의견을 들으며 참여함. 글을 읽고 중심 생각을 찾아 짜임에 맞게 간추려 씀.</div>`}
-  ]},
-  behavior:{name:'2 행동특성 및 종합의견',hint:'번호·이름 없이 <b>행발 문단</b>이 끝없이 나옵니다. 선생님은 <b>골라서 나눠 주기만</b> 하면 됩니다.',steps:[
-    {t:'학년을 고릅니다',d:'학년군에 맞는 말투와 낱말로 씁니다. 1~2학년은 더 쉬운 말로 씁니다.',v:`<p class="lbl">① 학년</p><div class="pills"><span>1</span><span>2</span><span>3</span><span class="on">4학년</span><span>5</span><span>6</span></div>`},
-    {t:'행동 기준을 고릅니다',d:'<b>영역 · 관찰 행동 · 정도</b>를 고릅니다. 정도는 <b>뛰어남 · 꾸준함 · 성장</b> 세 가지이고, 꾸준함에는 최상급을 쓰지 않습니다.',v:`
-      <table><tr><th>영역</th><th>관찰 행동</th><th>정도</th></tr>
-      <tr><td>배려·협력</td><td>어려운 친구를 먼저 도움</td><td><div class="pills" style="margin:0"><span class="on">뛰어남</span><span>꾸준함</span><span>성장</span></div></td></tr>
-      <tr><td>책임·성실</td><td>맡은 역할을 끝까지 함</td><td><div class="pills" style="margin:0"><span>뛰어남</span><span class="on">꾸준함</span><span>성장</span></div></td></tr></table>`},
-    {t:'딸깍! 행발 문단이 끝없이 나옵니다',d:'고른 기준으로 표현이 서로 다른 문단 카드가 나오고, 화면을 내리면 계속 만들어집니다.',v:`
-      <div class="card"><span class="tag">뛰어남</span>모둠 활동에서 친구의 말을 끝까지 듣고 자신의 생각을 덧붙여 의견을 모으는 데 앞장섬. 어려움을 겪는 친구에게 먼저 다가가 방법을 알려 주며 함께 해결함.</div>
-      <div class="card"><span class="tag">꾸준함</span>맡은 1인 1역을 날마다 빠짐없이 해내며 교실을 정돈함. 친구의 부탁에 기꺼이 응하고 차례를 지키며 생활함.</div>`},
-    {t:'골라서 학생에게 나눠 줍니다',d:'학생에게 어울리는 카드를 <b>복사</b>해 나이스에 붙입니다. 우리 반 키워드가 있으면 <b>우리 반 키워드로 쓰기</b>로 한 번에 만들 수도 있습니다.',v:`
-      <div class="card"><span class="cp">복사</span><span class="tag">꾸준함</span>맡은 1인 1역을 날마다 빠짐없이 해내며 교실을 정돈함. …</div>
-      <div class="arrow">⬇</div><div class="pills"><span class="ck">나이스 행동특성 및 종합의견 칸에 붙이기</span></div>`}
-  ]},
-  class:{name:'★ 우리 반 한 번에',hint:'파일만 넣으면 <b>제미나이</b>가 학생마다 평어를 쓰고, 앱이 점검해 <b>엑셀</b>로 돌려줍니다. 이름은 보내지 않습니다.',steps:[
+  class:{name:'1 우리 반 한 번에',hint:'파일만 넣으면 <b>제미나이</b>가 학생마다 평어를 쓰고, 앱이 점검해 <b>엑셀</b>로 돌려줍니다. 이름은 보내지 않습니다.',steps:[
     {t:'파일 두 개만 넣습니다',d:'<b>평가계획 한글 파일(.hwpx)</b>과 <b>나이스 교과평가 엑셀</b>을 상자에 넣으면 됩니다. 이름 칸은 읽지 않고 번호와 ◎○△만 가져옵니다. 관찰 메모는 있으면 표에 한 줄 적습니다.',v:`
       <div class="pills"><span class="ck">📄 3학년_평가계획.hwpx</span><span class="ck">📊 국어.xlsx</span></div>
       <div class="arrow">⬇</div>
@@ -1607,14 +1582,15 @@ const HOWTO={
       <table><tr><th>번호</th><th>평어</th><th>근거</th><th>확인할 점</th></tr><tr><td>2</td><td>… 문단을 <span class="bad">능숙하게</span> 씀.</td><td>평가1○ 평가2△</td><td>결과보다 높게 쓴 표현 <span class="fakebtn" style="padding:1px 6px;font-size:12px">다시 쓰기</span></td></tr></table>
       <div style="margin-top:8px"><span class="fakebtn">📥 엑셀로 내려받기</span></div>`}
   ]},
-  gemini:{name:'3 제미나이로 늘리기',hint:'<b>① 기재요령을 먼저</b> 보내 제미나이를 맞추고, <b>② 같은 채팅</b>에서 만들며 검증한 뒤, <b>교차 검증 3겹</b>으로 한 번 더 거릅니다.',steps:[
-    {t:'원형을 확인합니다',d:'1·2번 탭에서 고른 평가계획·행동 기준으로 만든 <b>원형 문장</b>을 보여 줍니다. 마음에 들지 않으면 <b>원형 다시 뽑기</b>를 누릅니다.',v:`
+  gemini:{name:'2 제미나이로 후보 늘리기',hint:'<b>① 기재요령을 먼저</b> 보내 제미나이를 맞추고, <b>② 같은 채팅</b>에서 만들며 검증한 뒤, <b>교차 검증 3겹</b>으로 한 번 더 거릅니다.',steps:[
+    {t:'자료를 넣습니다',d:'교과는 <b>학년·학기·과목</b>을 고르고 <b>평가계획 한글 파일</b>을 넣습니다(또는 표 붙여넣기). 행발은 학년과 늘릴 <b>영역·정도</b>를 고릅니다. 제미나이는 이 <b>상·중·하 기준</b>을 근거로 씁니다.',v:`
+      <div class="pills"><span class="on">3학년</span><span class="on">1학기</span><span class="on">국어</span>&nbsp;<span class="ck">📄 평가계획.hwpx</span></div>
       <table><tr><th>평가</th><th>상</th><th>중</th><th>하</th></tr>
-      <tr><td>평가1</td><td>의견을 조정하며 회의에 참여함.</td><td>자신의 의견을 말하며 참여함.</td><td>도움을 받아 의견을 말하기 시작함.</td></tr></table>`},
+      <tr><td>평가1</td><td>의견을 조정하며 참여함</td><td>의견을 말하며 참여함</td><td>도움을 받아 의견을 말함</td></tr></table>`},
     {t:'키워드를 더합니다',d:'학년에 맞는 키워드와 우리 평가계획에서 뽑은 키워드를 눌러 넣고 뺍니다. <b>선생님 키워드</b>는 제미나이가 먼저 씁니다.',v:`
       <p class="lbl">학년·계획 키워드</p><div class="pills"><span class="ck">✓ 모둠 토의</span><span class="ck">✓ 근거 들어 말하기</span><span>역할 나누기</span><span>질문 만들기</span></div>
       <p class="lbl">선생님 키워드</p><div class="ta">학급 회의, 온책 읽기, 짝 토론</div>`},
-    {t:'1단계: 기재요령을 먼저 보냅니다',d:'<b>기재요령 복사하고 제미나이 새 채팅 열기</b>를 누르고 붙여 넣습니다. 5번 탭의 2026 기재요령, 체크리스트 10가지, 수준 상한, 검증 방법이 들어갑니다. 제미나이는 아직 후보를 쓰지 않고 <b>준비 완료</b>만 답합니다.',v:`
+    {t:'1단계: 기재요령을 먼저 보냅니다',d:'<b>기재요령 복사하고 제미나이 새 채팅 열기</b>를 누르고 붙여 넣습니다. 4번 탭의 2026 기재요령, 체크리스트 10가지, 수준 상한, 검증 방법이 들어갑니다. 제미나이는 아직 후보를 쓰지 않고 <b>준비 완료</b>만 답합니다.',v:`
       <span class="fakebtn gem">✦ 기재요령 복사하고 제미나이 새 채팅 열기</span>
       <div class="chat" style="margin-top:10px"><div class="bub me">지금부터 이 대화에서 너는 … [2026 기재요령 기준] … (붙여넣기)</div>
       <div class="bub ai"><b>기재요령 기준 준비 완료</b><br>1. 대회·수상·교외상은 쓰지 않음(18~19쪽)<br>2. 방과후학교·MOOC는 교과에 쓰지 않음(100쪽)<br>3. 과장·허위 없이 사실만(19쪽)<br>4. 중·하, 꾸준함에는 최상급을 쓰지 않음<br>5. 명사형으로 맺고, 4어절 이상 겹치지 않음<br>생성 요청을 보내 주세요.</div></div>`},
@@ -1637,7 +1613,7 @@ const HOWTO={
       <div class="pills" style="margin-top:8px"><span style="background:#10a37f;color:#fff;border-color:#10a37f">ChatGPT</span><span style="background:#d97757;color:#fff;border-color:#d97757">Claude</span><span style="background:#2f6fd6;color:#fff;border-color:#2f6fd6">인천 AI 교육비서</span><span style="background:#222;color:#fff;border-color:#222">Grok</span></div>
       <div class="chat"><div class="bub ai"><table><tr><th>후보</th><th>문제 구절</th><th>걸린 검사</th><th>고친 문장</th></tr><tr><td>2</td><td>정확하게</td><td>B 수준 불일치</td><td>근거를 들어 자신의 생각을 말함.</td></tr></table></div></div>`}
   ]},
-  check:{name:'4 내 평어 점검',hint:'고른 평어를 붙이면 앱이 먼저 점검하고, <b>2026 기재요령 체크리스트</b>로 제미나이가 마지막으로 고칩니다.',steps:[
+  check:{name:'3 내 평어 점검',hint:'고른 평어를 붙이면 앱이 먼저 점검하고, <b>2026 기재요령 체크리스트</b>로 제미나이가 마지막으로 고칩니다.',steps:[
     {t:'고른 평어를 붙여 넣습니다',d:'한 줄에 한 학생씩 <b>번호 | 평어</b>로 붙입니다. 이름은 넣지 않아도 되고, 들어가도 보내기 전에 ○○로 가립니다.',v:`<div class="ta">3 | 회의에서 자신의 의견을 말하고 친구의 의견을 들으며 참여함.
 7 | 주어진 문제를 가장 정확하게 해결함.
 12 | 학원에서 배운 내용을 활용해 발표함.</div>`},
@@ -1673,12 +1649,12 @@ function hwOpen(tab,i){
 }
 function hwClose(){const d=$('howto');if(d.close)d.close();else d.removeAttribute('open')}
 function hwBar(){
-  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'subject';
+  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'class';
   const g=HOWTO[t];$('howto-bar').hidden=!g;if(!g)return;
   $('howto-hint').innerHTML=g.hint;
   if(!hwSeen[hwKey(t)])hwOpen(t,t==='gemini'?gw-1:0);
 }
-$('howto-open').addEventListener('click',()=>{const t=location.hash.slice(1)||'subject';hwOpen(t,t==='gemini'?gw-1:0)});
+$('howto-open').addEventListener('click',()=>{const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'class';hwOpen(t,t==='gemini'?gw-1:0)});
 $('hw-x').addEventListener('click',hwClose);
 $('hw-prev').addEventListener('click',()=>{if(hwI>0){hwI--;hwRender()}});
 $('hw-next').addEventListener('click',()=>{if(hwI<HOWTO[hwTab].steps.length-1){hwI++;hwRender()}else hwClose()});
@@ -1694,15 +1670,7 @@ async function boot(){
   }catch(e){$('boot').textContent='자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.';return}
   $('boot').remove();
   fixSubj();renderSubjectSetup();renderBehaviorSetup();renderG();renderC();renderQuiz();route();hwBar();
-  makeSubjectCards(12);makeBehCards(12);
-  // 끝없이: 화면 끝에 닿으면 자동으로 더 만든다
-  if('IntersectionObserver' in window){
-    const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;
-      if(en.target.id==='s-more'&&!$('v-subject').hidden&&S.smode==='bank'&&bankState.cards.length&&bankState.cards.length<600)makeSubjectCards(6);
-      if(en.target.id==='b-more'&&!$('v-behavior').hidden&&S.bmode==='bank'&&bState.cards.length&&bState.cards.length<600)makeBehCards(6);
-    }),{rootMargin:'200px'});
-    io.observe($('s-more'));io.observe($('b-more'));
-  }
+  // 규칙 엔진으로 문장 만들기는 쓰지 않음(제미나이 중심). 엔진은 점검에만 씀.
 }
 boot();
 })();
