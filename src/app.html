@@ -339,6 +339,15 @@ dialog.howto[open]{display:flex;flex-direction:column}
 .qr{margin-top:8px;font-size:14px}.qfix{margin-top:4px;background:var(--accent-soft);border-radius:8px;padding:6px 8px}
 .tabs a.cls-tab b{background:var(--chalk);color:var(--chalk-ink)}
 .gbeh{display:grid;gap:8px}.gbrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gbrow b{width:40px;flex:none}.gbrow select{flex:1;min-width:180px;max-width:100%}
+.pathpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media (max-width:640px){.pathpick{grid-template-columns:1fr}}
+.pp{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px 14px;position:relative}
+.pp small{position:absolute;right:12px;top:10px;font-family:var(--display);font-size:13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--muted)}
+.pp b{font-family:var(--display);font-weight:400;font-size:20px}
+.pp span{font-size:13.5px;color:var(--muted);line-height:1.5}.pp em{font-style:normal;font-weight:900;color:var(--ink);margin-right:4px}
+.pp.on{border-color:var(--board);box-shadow:0 0 0 2px var(--chalk)}.pp.on small{background:var(--chalk);color:var(--chalk-ink)}
+.pp:not(.on){opacity:.75}.pp:not(.on):hover{opacity:1;border-color:var(--accent)}
+.pp:not(.on)::after{content:"이 방법으로 바꾸기 →";font-size:12.5px;font-weight:900;color:var(--accent);margin-top:2px}
 </style>
 
 <header class="board pad">
@@ -348,8 +357,8 @@ dialog.howto[open]{display:flex;flex-direction:column}
       <p><span class="badge">2026 기재요령(초) 기준</span>&nbsp; 평가계획과 우리 반 결과만 넣으면 제미나이가 쓰고, 앱이 점검합니다</p>
     </div>
     <nav class="tabs" aria-label="메뉴">
-      <a href="#class" data-tab="class" class="cls-tab"><b>1</b>우리 반 한 번에</a>
-      <a href="#gemini" data-tab="gemini" class="gem-tab"><b>2</b>제미나이로 후보 늘리기</a>
+      <a href="#class" data-tab="class" class="cls-tab"><b>1</b>학생별로 쓰기</a>
+      <a href="#gemini" data-tab="gemini" class="gem-tab"><b>2</b>문장 후보 모으기</a>
       <a href="#check" data-tab="check"><b>3</b>내 평어 점검</a>
       <a href="#guide" data-tab="guide"><b>4</b>2026 기재요령</a>
     </nav>
@@ -505,9 +514,14 @@ dialog.howto[open]{display:flex;flex-direction:column}
       </div>
     </section>
 
-    <!-- ===================== 우리 반 한 번에 ===================== -->
+    <!-- ===================== 1 학생별로 쓰기 ===================== -->
     <section id="v-class" class="view" hidden>
       <div class="gw">
+      <div class="pathpick" role="navigation" aria-label="쓰는 방법 고르기">
+        <a href="#class" class="pp on" aria-current="true"><small>1</small><b>학생별로 쓰기</b><span><em>이럴 때</em> 나이스 결과(◎○△)나 학생마다 관찰한 내용이 있을 때</span><span><em>받는 것</em> 번호마다 완성된 평어 → 점검 → 엑셀</span></a>
+        <a href="#gemini" class="pp"><small>2</small><b>문장 후보 모으기</b><span><em>이럴 때</em> 결과가 아직 없거나, 문장을 직접 골라 나눠 주고 싶을 때</span><span><em>받는 것</em> 학생 없이 상·중·하(뛰어남·꾸준함·성장)별 문장 후보</span></a>
+      </div>
+
         <div class="gprog" id="c-prog" aria-label="진행 단계"></div>
         <div id="c-screen"></div>
       </div>
@@ -516,6 +530,11 @@ dialog.howto[open]{display:flex;flex-direction:column}
     <!-- ===================== 제미나이로 쓰기 ===================== -->
     <section id="v-gemini" class="view" hidden>
       <div class="gw">
+      <div class="pathpick" role="navigation" aria-label="쓰는 방법 고르기">
+        <a href="#class" class="pp"><small>1</small><b>학생별로 쓰기</b><span><em>이럴 때</em> 나이스 결과(◎○△)나 학생마다 관찰한 내용이 있을 때</span><span><em>받는 것</em> 번호마다 완성된 평어 → 점검 → 엑셀</span></a>
+        <a href="#gemini" class="pp on" aria-current="true"><small>2</small><b>문장 후보 모으기</b><span><em>이럴 때</em> 결과가 아직 없거나, 문장을 직접 골라 나눠 주고 싶을 때</span><span><em>받는 것</em> 학생 없이 상·중·하(뛰어남·꾸준함·성장)별 문장 후보</span></a>
+      </div>
+
         <div class="gprog" id="g-prog" aria-label="진행 단계"></div>
         <div id="g-screen"></div>
       </div>
@@ -545,7 +564,7 @@ dialog.howto[open]{display:flex;flex-direction:column}
     <section id="v-guide" class="view" hidden>
       <div class="panel gemcheck" style="margin:0 0 14px">
         <div class="ph"><h3>✦ 이 기재요령을 제미나이에 먼저 알려 주기</h3></div>
-        <p class="lead" style="margin:0">아래 내용과 체크리스트 10가지, 수준 상한, 동시 검증 방법을 제미나이 새 채팅에 보냅니다. 그 채팅에서 <b>2번 탭(제미나이로 후보 늘리기)의 2단계(시작)·더 만들기</b>를 이어 보내면 제미나이가 기재요령으로 검사하면서 후보를 만듭니다.</p>
+        <p class="lead" style="margin:0">아래 내용과 체크리스트 10가지, 수준 상한, 동시 검증 방법을 제미나이 새 채팅에 보냅니다. 그 채팅에서 <b>2번 탭(문장 후보 모으기)의 2단계(시작)·더 만들기</b>를 이어 보내면 제미나이가 기재요령으로 검사하면서 후보를 만듭니다.</p>
         <a class="gsend" id="guide-gem" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z" fill="currentColor"/></svg>기재요령 복사하고 제미나이 새 채팅 열기</a>
         <p class="hint" id="guide-gem-msg" style="text-align:center"></p>
       </div>
@@ -1073,7 +1092,7 @@ $('c-go').addEventListener('click',()=>{
 });
 
 /* =================== 시작 =================== */
-/* =================== 제미나이로 후보 늘리기 (자료 → 키워드 → 기재요령 → 늘리기) =================== */
+/* =================== 2 문장 후보 모으기 (자료 → 키워드 → 기재요령 → 늘리기) =================== */
 const H=window.HARNESS;
 const GEMINI_URL='https://gemini.google.com/app';
 S.gkind=S.gkind||'subject';S.gper=S.gper||5;S.gkw=S.gkw||{};S.gmine=S.gmine||{};
@@ -1293,7 +1312,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pb="go"]')
   if(!got.length){cPlanMsg='<span style="color:var(--warn)">상·중·하 칸을 찾지 못했습니다. 표를 칸째로 복사해 주세요.</span>';return planRefresh()}
   S.items=got;S.itemsKey=planKey();S.levels={};S.plans=Object.assign({},S.plans,{[planKey()]:got});save();cPlanMsg=`✓ ${esc(S.sj)} 평가 ${got.length}개를 우리 학교 계획으로 넣었습니다.`;planRefresh()});
 
-/* =================== ★ 우리 반 한 번에 (제미나이가 학생별 완성본) =================== */
+/* =================== 1 학생별로 쓰기 (제미나이가 학생별 완성본) =================== */
 const CBATCH=10;
 let cStep=1,cSent={},cMsg='',cFileMsg='',cPlanMsg='';
 S.ck=S.ck||'subject';S.bform=S.bform||{};S.cres=S.cres||{};S.crev=S.crev||{};
@@ -1586,7 +1605,7 @@ $('c-checklist').innerHTML=H.CHECK.map(c=>`<li><b>${esc(c.t)}</b> <span class="h
 
 /* ---- 단계별 사용 예시: 처음 들어온 탭은 먼저 보여 주고, 위 버튼으로 언제든 다시 봄 ---- */
 const HOWTO={
-  class:{name:'1 우리 반 한 번에',hint:'파일만 넣으면 <b>제미나이</b>가 학생마다 평어를 쓰고, 앱이 점검해 <b>엑셀</b>로 돌려줍니다. 이름은 보내지 않습니다.',steps:[
+  class:{name:'1 학생별로 쓰기',hint:'<b>우리 반 결과가 있을 때</b>. 파일만 넣으면 <b>제미나이</b>가 학생마다 평어를 쓰고, 앱이 점검해 <b>엑셀</b>로 돌려줍니다. 이름은 보내지 않습니다.',steps:[
     {t:'파일 두 개만 넣습니다',d:'<b>평가계획 한글 파일(.hwpx)</b>과 <b>나이스 교과평가 엑셀</b>을 상자에 넣으면 됩니다. 이름 칸은 읽지 않고 번호와 ◎○△만 가져옵니다. 관찰 메모는 있으면 표에 한 줄 적습니다.',v:`
       <div class="pills"><span class="ck">📄 3학년_평가계획.hwpx</span><span class="ck">📊 국어.xlsx</span></div>
       <div class="arrow">⬇</div>
@@ -1601,7 +1620,7 @@ const HOWTO={
       <table><tr><th>번호</th><th>평어</th><th>근거</th><th>확인할 점</th></tr><tr><td>2</td><td>… 문단을 <span class="bad">능숙하게</span> 씀.</td><td>평가1○ 평가2△</td><td>결과보다 높게 쓴 표현 <span class="fakebtn" style="padding:1px 6px;font-size:12px">다시 쓰기</span></td></tr></table>
       <div style="margin-top:8px"><span class="fakebtn">📥 엑셀로 내려받기</span></div>`}
   ]},
-  gemini:{name:'2 제미나이로 후보 늘리기',hint:'<b>① 기재요령을 먼저</b> 보내 제미나이를 맞추고, <b>② 같은 채팅</b>에서 만들며 검증한 뒤, <b>교차 검증 3겹</b>으로 한 번 더 거릅니다.',steps:[
+  gemini:{name:'2 문장 후보 모으기',hint:'<b>학생과 상관없이</b> 상·중·하별 문장을 모아 두고 골라 쓸 때. <b>① 기재요령을 먼저</b> 보내 제미나이를 맞추고, <b>② 같은 채팅</b>에서 만들며 검증한 뒤, <b>교차 검증 3겹</b>으로 한 번 더 거릅니다.',steps:[
     {t:'자료를 넣습니다',d:'교과는 <b>학년·학기·과목</b>을 고르고 <b>평가계획 한글 파일</b>을 넣습니다(또는 표 붙여넣기). 행발은 학년과 늘릴 <b>영역·정도</b>를 고릅니다. 제미나이는 이 <b>상·중·하 기준</b>을 근거로 씁니다.',v:`
       <div class="pills"><span class="on">3학년</span><span class="on">1학기</span><span class="on">국어</span>&nbsp;<span class="ck">📄 평가계획.hwpx</span></div>
       <table><tr><th>평가</th><th>상</th><th>중</th><th>하</th></tr>
