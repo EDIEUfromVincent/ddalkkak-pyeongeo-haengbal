@@ -547,7 +547,7 @@ dialog.howto[open]{display:flex;flex-direction:column}
       <details class="panel" id="c-quiz-box"><summary style="cursor:pointer;font-weight:900;font-size:17px">🔍 검토 연습: 이 초안의 문제는? <span class="hint" style="margin:0;font-weight:500">(4문제 · 연수용)</span></summary><p class="hint">AI 초안을 거르는 눈을 기르는 연습입니다. 각 초안에서 고칠 점을 골라 보세요.</p><div id="c-quiz"></div></details>
       <div class="panel">
         <div class="ph"><h3>내가 쓴 평어·행발 점검</h3><button class="btn sm" id="c-example" type="button">예시 넣기</button></div>
-        <p class="lead">한 줄에 한 학생씩 <span class="kbd">번호 | 평어</span> 또는 <span class="kbd">번호 평어</span>로 붙여 넣으세요. 기재 금지 사항, 낙인·단점만 쓴 표현, 최상급, 여러 학생에게 반복된 상투어와 4어절 겹침, 명사형 종결을 확인합니다.</p>
+        <p class="lead">한 줄에 한 학생씩 <span class="kbd">번호 | 평어</span> 또는 <span class="kbd">번호 평어</span>로 붙여 넣으세요. 기재 금지 사항, 낙인·단점만 쓴 표현, 최상급, 상투어, 명사형 종결과 <b>학생 간 중복</b>(평가계획 용어는 빼고, 겹친 번호까지)을 확인합니다.</p>
         <textarea class="big" id="c-in" style="min-height:200px"></textarea>
         <div class="row" style="margin-top:10px"><button class="btn pri" id="c-go" type="button" style="font-size:16px;padding:11px 20px">점검하기</button><label class="row" style="gap:5px;font-size:14px"><input type="number" id="c-limit" min="0" step="10" placeholder="한도" style="width:84px;border:1.5px solid var(--line);border-radius:9px;padding:5px 7px;background:var(--surface)"> 자 넘으면 표시</label></div>
       </div>
@@ -1085,6 +1085,12 @@ $('c-example').addEventListener('click',()=>{$('c-in').value='1 | 수학 경시�
 $('c-go').addEventListener('click',()=>{
   const lines=$('c-in').value.split(/\r?\n/).filter(l=>l.trim());if(!lines.length){toast('점검할 평어를 붙여 넣어 주세요');return}
   const r=E.check(lines);const lim=+$('c-limit').value||0;
+  // 중복은 새 방식: 평가계획 용어 제외 · 연속 구절 병합 · 겹친 번호 표시
+  r.problems=r.problems.filter(p=>!/4어절/.test(p.why));
+  const docs=lines.map((l,i)=>{const m=l.match(/^\s*(\d+(?:-\d+)*)\s*[|.:\t)\]]?\s*(.*)$/);return m?{no:m[1],text:m[2]}:{no:String(i+1),text:l}});
+  const wl=(S.items||[]).map(it=>[it.std,it.e,it.A,it.B,it.C,it.m].join(' ')).join(' ')+' '+anchors(S.items).map(a=>[a.t,a.A,a.B,a.C].join(' ')).join(' ')+' '+Object.values(E.AXES).flat().join(' ')+' '+Object.values(E.BANK[E.band(S.bg)]||{}).flat().join(' ');
+  dupCheck(docs,wl).forEach((list,no)=>list.forEach(m=>{const mm=m.match(/^\[(.*)\] — (.*)$/);r.problems.push({no:String(no),phrase:mm?mm[1]:m.replace(/\(.*$/,''),why:mm?`${mm[2]} (평가계획 용어는 빼고 셈)`:m,fix:''})}));
+  const bad=new Set(r.problems.flatMap(p=>String(p.no).split(', ')));r.ok=docs.map(d=>d.no).filter(no=>!bad.has(no));
   if(lim){lines.forEach((l,i)=>{const m=l.match(/^\s*(\d+(?:-\d+)*)\s*[|.:\t)\]]?\s*(.*)$/);const no=m?m[1]:String(i+1),t=m?m[2]:l;if(t.length>lim){r.problems.push({no,phrase:`${t.length}자`,why:`글자 수 한도(${lim}자) 초과`,fix:''});r.ok=r.ok.filter(x=>x!==no)}})}
   const o=$('c-out');o.hidden=false;
   o.innerHTML=`<div class="ph"><h3>점검 결과</h3><div class="stat"><span>점검 <b>${r.count}</b>명</span><span>문제 <b style="color:${r.problems.length?'var(--warn)':'var(--A)'}">${r.problems.length}</b>건</span></div></div>
