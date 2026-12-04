@@ -239,6 +239,28 @@
     return [`${no}번 평어를 다시 써 줘. ${ask}`, text ? `지금 평어: ${text}` : '', '앞의 기준과 규칙을 그대로 지키고, 다른 학생과 4어절 이상 겹치지 않게 써 줘.', `코드 블록 하나에 "${no} | 평어" 한 줄만 써 줘.`].filter(Boolean).join('\n');
   }
 
+  // 설명서 PDF 흐름: 짧은 시작 프롬프트 → AI가 "PDF를 올려 주세요" → PDF가 오면 검증 → 짧은 '더 늘리기'
+  function manualKick(c) {
+    const subj = c.kind === 'subject';
+    return ['너는 초등학교 학교생활기록부 ' + (subj ? '교과 평어' : '행동특성 및 종합의견') + '를 검증하고 늘리는 교육 비서다.',
+      '곧 교사가 「딸깍 설명서」 PDF를 올린다. PDF에는 ① 작업 규칙(2026 기재요령 포함) ② 학교 평가계획 ③ 2022 개정 교육과정 성취기준·성취수준 ④ 학생별 평어가 들어 있다.',
+      '',
+      '지금은 아무 작업도 하지 말고, 다음 한 줄만 그대로 답한다.',
+      '다운받으신 PDF를 올려 주세요.',
+      '',
+      'PDF가 올라오면 그때 시작한다.',
+      '[1단계 검증] PDF의 ①을 규칙으로, ②와 ③을 근거로 ④의 평어를 한 학생씩 검사한다. 수준(결과)과 표현이 맞는지, ②③에 없는 개념·활동이나 2015 개정 교육과정 내용이 섞였는지, 기재요령 위반, 다른 학생과 서술부가 겹치는지를 본다. 걸린 곳만 고치고 나머지는 살린다.',
+      '출력: (1) 문제 학생표 | 번호 | 문제 구절 | 이유 | 고친 평어 | (문제 없으면 "문제 없음") (2) 최종 통과본: 코드 블록 하나에 전원 "번호 | 평어" (3) 마지막 줄에 "검증 끝. 더 늘리려면 앱의 ‘더 늘리기’를 보내 주세요."'].join('\n');
+  }
+  function manualMore(c, round, focus) {
+    const subj = c.kind === 'subject';const per = c.per || 5;
+    const dir = DIRS[(round - 1) % DIRS.length];
+    const target = focus && focus !== 'all' ? `이번에는 ${focus}만 ${per * 2}개 쓴다.` : (subj ? `평가마다 상·중·하별로 ${per}개씩 쓴다.` : `${per * 2}개 쓴다.`);
+    return [`[더 늘리기 ${round}회차] 올린 PDF의 ①규칙과 ②평가계획·③2022 성취기준 안에서, 1단계 최종 통과본을 본보기로 학생과 상관없이 쓸 수 있는 ${subj ? '평가·수준별 문장 후보' : '행동특성 및 종합의견 문단 후보'}를 새로 쓴다.`,
+      target, `${dir} 이 대화에서 앞서 쓴 모든 평어·후보와 서술부가 4어절 이상 겹치지 않게 쓴다(평가계획 용어는 겹쳐도 된다). ②③에 없는 개념·활동은 넣지 않는다.`,
+      subj ? '출력: 표 | 평가 | 수준 | 번 | 후보 문장 |' : '출력: 표 | 번 | 중심 모습(정도) | 문단 |'].join('\n');
+  }
+
   // 3번 탭: 제미나이 최종 점검 프롬프트
   function checkPrompt(c) {
     const kind = c.kind === 'behavior' ? '행동특성 및 종합의견' : c.kind === 'subject' ? '교과 평어(성취수준 및 특기사항)' : '교과 평어 또는 행동특성 및 종합의견';
@@ -257,6 +279,6 @@
       '3) 교사가 직접 확인할 것: 사실 여부처럼 네가 판단할 수 없는 것을 짧게 적는다.'].join('\n');
   }
 
-  const API = { classPrompt, fixPrompt, setup, start, more, crossCheck, otherCheck, checkPrompt, CHECK, GUIDE, DIRS, band, LV3, LV3F };
+  const API = { manualKick, manualMore, classPrompt, fixPrompt, setup, start, more, crossCheck, otherCheck, checkPrompt, CHECK, GUIDE, DIRS, band, LV3, LV3F };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.HARNESS = API;
 })(typeof window !== 'undefined' ? window : globalThis);

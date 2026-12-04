@@ -357,6 +357,13 @@ dialog.howto[open]{display:flex;flex-direction:column}
 .pp:not(.on)::after{content:"이 방법으로 바꾸기 →";font-size:12.5px;font-weight:900;color:var(--accent);margin-top:2px}
 .plist ol{margin:0;padding-left:22px;display:grid;gap:4px;font-size:14.5px}.plist li span{margin-right:6px}.plist li .btn{padding:0 8px;min-height:26px}
 .pcrit{margin:2px 0 4px;font-size:13px}.pcrit summary{cursor:pointer;color:var(--muted);font-weight:700}.pcrit div{margin:2px 0 0 4px;color:var(--muted)}
+.mstep{display:flex;gap:10px;align-items:flex-start;border-top:1.5px dashed var(--line);padding-top:12px;margin-top:12px}.mstep .mn{font-family:var(--display);font-size:24px;color:var(--accent);line-height:1}.mstep>div{flex:1}.mstep b{font-size:16.5px}.mstep .hint{margin:4px 0 8px}
+#man-print{display:none}
+@media print{body.printing>*:not(#man-print){display:none!important}body.printing #man-print{display:block}body.printing{background:#fff;color:#000}
+ .man{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:10.5pt;line-height:1.55;color:#000}
+ .man h1{font-size:16pt;margin:0 0 4pt}.man h2{font-size:13pt;margin:14pt 0 4pt;border-bottom:1.5pt solid #000}.man h3{font-size:11pt;margin:8pt 0 2pt}
+ .man .mm{border:1pt solid #000;padding:5pt;margin:6pt 0}.man table{width:100%;border-collapse:collapse;margin:4pt 0}.man th,.man td{border:.6pt solid #555;padding:3pt 4pt;vertical-align:top;text-align:left}.man th{background:#eee}
+ .man tr{page-break-inside:avoid}.man ol{margin:2pt 0;padding-left:16pt}}
 </style>
 
 <header class="board pad">
@@ -1861,6 +1868,28 @@ dialog.howto[open]{display:flex;flex-direction:column}
     return [`${no}번 평어를 다시 써 줘. ${ask}`, text ? `지금 평어: ${text}` : '', '앞의 기준과 규칙을 그대로 지키고, 다른 학생과 4어절 이상 겹치지 않게 써 줘.', `코드 블록 하나에 "${no} | 평어" 한 줄만 써 줘.`].filter(Boolean).join('\n');
   }
 
+  // 설명서 PDF 흐름: 짧은 시작 프롬프트 → AI가 "PDF를 올려 주세요" → PDF가 오면 검증 → 짧은 '더 늘리기'
+  function manualKick(c) {
+    const subj = c.kind === 'subject';
+    return ['너는 초등학교 학교생활기록부 ' + (subj ? '교과 평어' : '행동특성 및 종합의견') + '를 검증하고 늘리는 교육 비서다.',
+      '곧 교사가 「딸깍 설명서」 PDF를 올린다. PDF에는 ① 작업 규칙(2026 기재요령 포함) ② 학교 평가계획 ③ 2022 개정 교육과정 성취기준·성취수준 ④ 학생별 평어가 들어 있다.',
+      '',
+      '지금은 아무 작업도 하지 말고, 다음 한 줄만 그대로 답한다.',
+      '다운받으신 PDF를 올려 주세요.',
+      '',
+      'PDF가 올라오면 그때 시작한다.',
+      '[1단계 검증] PDF의 ①을 규칙으로, ②와 ③을 근거로 ④의 평어를 한 학생씩 검사한다. 수준(결과)과 표현이 맞는지, ②③에 없는 개념·활동이나 2015 개정 교육과정 내용이 섞였는지, 기재요령 위반, 다른 학생과 서술부가 겹치는지를 본다. 걸린 곳만 고치고 나머지는 살린다.',
+      '출력: (1) 문제 학생표 | 번호 | 문제 구절 | 이유 | 고친 평어 | (문제 없으면 "문제 없음") (2) 최종 통과본: 코드 블록 하나에 전원 "번호 | 평어" (3) 마지막 줄에 "검증 끝. 더 늘리려면 앱의 ‘더 늘리기’를 보내 주세요."'].join('\n');
+  }
+  function manualMore(c, round, focus) {
+    const subj = c.kind === 'subject';const per = c.per || 5;
+    const dir = DIRS[(round - 1) % DIRS.length];
+    const target = focus && focus !== 'all' ? `이번에는 ${focus}만 ${per * 2}개 쓴다.` : (subj ? `평가마다 상·중·하별로 ${per}개씩 쓴다.` : `${per * 2}개 쓴다.`);
+    return [`[더 늘리기 ${round}회차] 올린 PDF의 ①규칙과 ②평가계획·③2022 성취기준 안에서, 1단계 최종 통과본을 본보기로 학생과 상관없이 쓸 수 있는 ${subj ? '평가·수준별 문장 후보' : '행동특성 및 종합의견 문단 후보'}를 새로 쓴다.`,
+      target, `${dir} 이 대화에서 앞서 쓴 모든 평어·후보와 서술부가 4어절 이상 겹치지 않게 쓴다(평가계획 용어는 겹쳐도 된다). ②③에 없는 개념·활동은 넣지 않는다.`,
+      subj ? '출력: 표 | 평가 | 수준 | 번 | 후보 문장 |' : '출력: 표 | 번 | 중심 모습(정도) | 문단 |'].join('\n');
+  }
+
   // 3번 탭: 제미나이 최종 점검 프롬프트
   function checkPrompt(c) {
     const kind = c.kind === 'behavior' ? '행동특성 및 종합의견' : c.kind === 'subject' ? '교과 평어(성취수준 및 특기사항)' : '교과 평어 또는 행동특성 및 종합의견';
@@ -1879,7 +1908,7 @@ dialog.howto[open]{display:flex;flex-direction:column}
       '3) 교사가 직접 확인할 것: 사실 여부처럼 네가 판단할 수 없는 것을 짧게 적는다.'].join('\n');
   }
 
-  const API = { classPrompt, fixPrompt, setup, start, more, crossCheck, otherCheck, checkPrompt, CHECK, GUIDE, DIRS, band, LV3, LV3F };
+  const API = { manualKick, manualMore, classPrompt, fixPrompt, setup, start, more, crossCheck, otherCheck, checkPrompt, CHECK, GUIDE, DIRS, band, LV3, LV3F };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.HARNESS = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2990,11 +3019,49 @@ function renderC3(){
     <div class="gq"><h3><span class="n">4</span>내려받기</h3>
       <div class="row"><button class="cta" type="button" id="c-xlsx" style="flex:1;min-width:220px;font-size:22px"><span>📥 엑셀로 내려받기</span></button><button class="btn" type="button" id="c-copyall">평어만 번호 순서로 복사</button></div>
       <p class="hint">엑셀에는 번호 · 평어 · 글자 수 · 바이트 · 근거 · 메모 반영 · 확인할 점 · 검토가 번호 순서로 들어갑니다. 결과는 초안입니다. 선생님이 읽고 고친 뒤 나이스에 붙이세요.</p></div>
+    <div class="gq mflow"><h3><span class="n">5</span>설명서로 다시 검증하고 더 늘리기 <small style="font-weight:500;color:var(--muted)">AI가 PDF를 읽고 일함</small></h3>
+      <p class="hint" style="margin:0 0 10px">긴 글을 붙여 넣으면 AI가 잘 따라오지 못해서, 내용은 <b>설명서 PDF</b>에 담고 프롬프트는 짧게 보냅니다.</p>
+      <div class="mstep"><span class="mn">①</span><div><b>설명서 PDF 저장</b><p class="hint">받은 평어 + 평가계획 + 2022 개정 성취기준 + 작업 규칙이 한 문서에 들어갑니다. 인쇄 창이 뜨면 <b>대상(프린터)을 'PDF로 저장'</b>으로 고르고 저장하세요.</p><button class="cta" type="button" id="c-pdf" style="font-size:20px;min-height:54px"><span>📄 설명서 PDF 저장</span></button></div></div>
+      <div class="mstep"><span class="mn">②</span><div><b>AI 고르고 열기</b><p class="hint">누르면 짧은 시작 글이 복사되고 그 AI가 열립니다. 붙여 넣으면 AI가 <b>"다운받으신 PDF를 올려 주세요."</b>라고 답합니다. 그때 ①의 PDF를 끌어다 놓으면 검증을 시작합니다.</p>
+        <div class="ai4">${MAN_AI.map(a=>`<a class="ai-btn" data-man="${a.id}" style="--ai:${a.color}" href="${a.url}" target="_blank" rel="noopener noreferrer"><b>${a.name}</b><small>복사하고 열기</small></a>`).join('')}</div></div></div>
+      <div class="mstep"><span class="mn">③</span><div><b>검증한 평어로 더 늘리기</b><p class="hint">AI가 "검증 끝"이라고 하면, 같은 채팅에 이 짧은 글을 몇 번이든 보내세요. 누를 때마다 쓰는 방향이 바뀝니다.</p>
+        <div class="row"><select id="c-mfocus">${(S.ck==='subject'?[['all','평가마다 상·중·하'],['상 수준','상만'],['중 수준','중만'],['하 수준','하만']]:[['all','골고루'],['뛰어남 중심','뛰어남 중심'],['꾸준함 중심','꾸준함 중심'],['성장 영역이 들어간','성장 포함']]).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select><button class="btn pri" type="button" id="c-mmore">✦ 더 늘리기 ${cMRound}회차 복사</button></div></div></div>
+    </div>
     <div class="gnext"><button class="btn" id="c-back2" type="button">← 제미나이에게 맡기기</button><button class="btn ghost warn" id="c-clear3" type="button">받은 평어 비우기</button></div>`;
+}
+/* ---- 설명서 PDF (브라우저 인쇄 → PDF로 저장) ---- */
+let cMRound=1;
+const MAN_AI=[{id:'gemini',name:'제미나이',url:'https://gemini.google.com/app',color:'#3b78f0'},{id:'chatgpt',name:'ChatGPT',url:'https://chatgpt.com/',color:'#10a37f'},{id:'claude',name:'Claude',url:'https://claude.ai/new',color:'#d97757'},{id:'grok',name:'Grok',url:'https://grok.com/',color:'#222'}];
+function manualHTML(){
+  const c=cCtx(),sub=S.ck==='subject',t=cTable().filter(r=>r.text);
+  const tb=(head,rows)=>`<table><thead><tr>${head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x==null?'':x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const rules=(sub?['학생마다 세 문장: ① 잘함(◎) 평가 하나의 강점(그 평가의 상 기준 바탕) ② 다른 평가의 수행 과정·관찰 내용 ③ 보통(○)·노력요함(△)은 할 수 있는 것 먼저, 성장 방향으로 맺음.','결과보다 높여 쓰지 않음. ○·△에는 "정확하게, 능숙하게, 뛰어남, 돋보임"을 쓰지 않음. 어느 수준이든 "최고, 완벽, 탁월함" 금지.','② 평가계획의 상·중·하 기준과 ③ 2022 개정 성취기준에 없는 하위 개념·실험·활동(다른 단원, 2015 개정 교육과정 내용 포함)은 덧붙이지 않음. 모자라면 짧게 씀.']:['뛰어남으로 열고, 다른 영역을 잇고, 성장 영역은 앞으로의 방향으로, 강점으로 맺음. 150~250자.','꾸준함에는 최상급(뛰어남, 돋보임, 탁월함)을 쓰지 않음. 입력에 없는 일화는 지어내지 않음.'])
+    .concat(['문장 끝은 명사형(~함, ~임, ~음). "학생은" 같은 주어 없음.','학생끼리 서술부가 4어절 이상 같지 않게 씀(평가계획 용어는 겹쳐도 됨).','학생 이름은 쓰지 않음.']);
+  const L=H.CHECK.map(x=>`${x.id}. ${x.t} (${x.p}) — ${x.d}`);
+  const an=sub?anchors(S.items):[];
+  return `<div class="man">
+  <h1>딸깍 설명서 · ${sub?`${S.sg}학년 ${S.ss}학기 ${esc(S.sj)} 교과 평어`:`${S.bg}학년 행동특성 및 종합의견`}</h1>
+  <p class="mm">AI에게: 이 문서의 ①을 규칙으로, ②·③을 근거로 ④를 검증하고, 검증한 평어를 본보기로 후보를 늘린다. 학생은 번호로만 다룬다.</p>
+  <h2>① 작업 규칙</h2><ol>${rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <h3>2026 학교생활기록부 기재요령(초) 체크리스트</h3><ol>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  ${sub?`<h2>② 학교 평가계획</h2>${tb(['평가','성취기준','평가요소','평가방법','상(◎) 기준','중(○) 기준','하(△) 기준'],(S.items||[]).map((r,i)=>[`평가${i+1}`,(r.c?`[${r.c.replace(/[\[\]]/g,'')}] `:'')+(r.std||''),r.e,r.m,r.A,r.B,r.C]))}
+  <h2>③ 2022 개정 교육과정 성취기준·성취수준</h2>${an.length?tb(['코드','성취기준','A','B','C'],an.map(a=>[a.c,a.t,a.A,a.B,a.C])):'<p>평가계획에 성취기준 코드가 없어 넣지 못했습니다.</p>'}`
+  :`<h2>② 행동 기준</h2><p>생활·인성·학습 영역에서 교사가 고른 행동과 정도(뛰어남·꾸준함·성장)로 씁니다. 학생별 근거는 ④에 있습니다.</p><h2>③ 교육과정</h2><p>행동특성 및 종합의견은 교과 성취기준 대신 2026 기재요령 102~104쪽(지속적으로 관찰한 행동특성, 성장을 지원하는 교육적 관점)을 따릅니다.</p>`}
+  <h2>④ 학생별 평어 (${t.length}명)</h2>${tb(['번호','근거','평어'],t.map(r=>[r.no,r.basis,r.text]))}
+  </div>`;
+}
+function printManual(){
+  if(!cTable().some(r=>r.text)){toast('먼저 제미나이 답을 붙여 넣고 읽기를 눌러 주세요');return}
+  let box=$('man-print');if(!box){box=document.createElement('div');box.id='man-print';document.body.appendChild(box)}
+  box.innerHTML=manualHTML();const old=document.title;
+  document.title=`딸깍_설명서_${S.ck==='subject'?`${S.sg}학년_${S.sj}`:`${S.bg}학년_행발`}`;document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');document.title=old;window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){done();toast('이 화면에서는 인쇄가 막혀 있습니다. 웹 주소로 열어 주세요')}},50);setTimeout(done,60000);
 }
 $('v-class').addEventListener('click',e=>{
   const pk=e.target.closest('[data-cpick] button');if(pk){S.ck=pk.dataset.v;save();cSent={};cMsg='';return renderC()}
   const cell=e.target.closest('[data-cno]');if(cell){const no=+cell.dataset.cno,j=+cell.dataset.cj;const L=S.levels[no]=S.levels[no]||[];const o=['A','B','C',''];L[j]=o[(o.indexOf(L[j]||'')+1)%4];save();cell.className='cell '+(L[j]||'');cell.textContent=L[j]?SYM[L[j]]:'·';return}
+  const man=e.target.closest('[data-man]');if(man){if(!cTable().some(r=>r.text)){e.preventDefault();toast('먼저 받은 평어를 읽고 설명서 PDF를 저장해 주세요');return}copy(H.manualKick(cCtx()));toast('복사했습니다. 열린 AI 창에 붙여 넣으세요');return}
   const cb=e.target.closest('[data-cb]');if(cb){const i=+cb.dataset.cb;const b=cBatches()[i];copy(H.classPrompt(cCtx(),b.rows,b));cSent[i]=true;setTimeout(renderC2,0);return}
   const rf=e.target.closest('[data-refix]');if(rf){const no=+rf.dataset.refix;const r=cTable().find(x=>x.no===no);copy(r.text?H.fixPrompt(no,r.issues?`확인할 점: ${r.issues}`:'표현을 새로 바꿔서.',r.text):H.fixPrompt(no,'앞에서 빠졌어. 앞의 자료대로 써 줘.',''));toast(`${no}번 고쳐 달라는 말을 복사했습니다. 같은 채팅에 붙이세요`);return}
   const id=(e.target.closest('[id]')||{}).id;
@@ -3005,6 +3072,8 @@ $('v-class').addEventListener('click',e=>{
   else if(id==='c-read'){const n=readResults($('c-in3').value);cMsg=n?`${n}명의 평어를 읽었습니다.`:'번호 | 평어 형식의 줄을 찾지 못했습니다.';renderC3()}
   else if(id==='c-fixgo'){const no=+$('c-fixno').value;const ask=$('c-fixask').value.trim();if(!no||!ask){toast('번호와 고칠 내용을 적어 주세요');return}copy(H.fixPrompt(no,maskNames(ask),cRes()[no]||''));toast('복사했습니다. 같은 제미나이 채팅에 붙이세요')}
   else if(id==='c-xlsx')cExport();
+  else if(id==='c-pdf')printManual();
+  else if(id==='c-mmore'){copy(H.manualMore(cCtx(),cMRound,$('c-mfocus').value));cMRound++;toast('복사했습니다. 같은 AI 채팅에 붙여 넣으세요');renderC3()}
   else if(id==='c-copyall'){const t=cTable();copy(t.map(r=>r.text).join('\n'));toast(`${t.length}줄을 번호 순서로 복사했습니다(빈 번호는 빈 줄)`)}
   else if(id==='c-clear3'){S.cres[cKey()]={};S.crev[cKey()]={};save();cMsg='';renderC3()}
   else if(id==='c-sample'){
@@ -3067,7 +3136,11 @@ const HOWTO={
 2 | …</div></div></div>`},
     {t:'붙여 넣으면 점검하고 엑셀로',d:'제미나이 답을 붙이고 <b>읽기</b>를 누르면, 앱이 근거와 나란히 보여 주고 <b>확인할 점</b>을 표시합니다. <b>다시 쓰기</b>를 누르면 고쳐 달라는 말이 복사됩니다. 다 보면 <b>엑셀로 내려받기</b>.',v:`
       <table><tr><th>번호</th><th>평어</th><th>근거</th><th>확인할 점</th></tr><tr><td>2</td><td>… 문단을 <span class="bad">능숙하게</span> 씀.</td><td>평가1○ 평가2△</td><td>결과보다 높게 쓴 표현 <span class="fakebtn" style="padding:1px 6px;font-size:12px">다시 쓰기</span></td></tr></table>
-      <div style="margin-top:8px"><span class="fakebtn">📥 엑셀로 내려받기</span></div>`}
+      <div style="margin-top:8px"><span class="fakebtn">📥 엑셀로 내려받기</span></div>`},
+    {t:'설명서 PDF로 다시 검증하고 더 늘리기',d:'<b>① 설명서 PDF 저장</b>(평어+평가계획+2022 성취기준+규칙) → <b>② AI 고르고 열기</b>: 짧은 글을 붙이면 AI가 <b>"다운받으신 PDF를 올려 주세요."</b>라고 답합니다. PDF를 끌어다 놓으면 검증 시작 → <b>③ 더 늘리기</b>를 같은 채팅에 몇 번이든.',v:`
+      <span class="fakebtn">📄 설명서 PDF 저장</span>
+      <div class="chat" style="margin-top:10px"><div class="bub me">너는 … 교육 비서다. 지금은 아무 작업도 하지 말고 … (붙여넣기)</div><div class="bub ai">다운받으신 PDF를 올려 주세요.</div><div class="bub me">📎 딸깍_설명서_6학년_과학.pdf</div><div class="bub ai">문제 학생표 … 최종 통과본 … 검증 끝. 더 늘리려면 앱의 ‘더 늘리기’를 보내 주세요.</div></div>
+      <div style="margin-top:8px"><span class="fakebtn gem">✦ 더 늘리기 1회차 복사</span></div>`}
   ]},
   gemini:{name:'2 문장 후보 모으기',hint:'<b>학생과 상관없이</b> 상·중·하별 문장을 모아 두고 골라 쓸 때. <b>① 기재요령을 먼저</b> 보내 제미나이를 맞추고, <b>② 같은 채팅</b>에서 만들며 검증한 뒤, <b>교차 검증 3겹</b>으로 한 번 더 거릅니다.',steps:[
     {t:'자료를 넣습니다',d:'교과는 <b>학년·학기·과목</b>을 고르고 <b>평가계획 한글 파일</b>을 넣습니다(또는 표 붙여넣기). 행발은 학년과 늘릴 <b>영역·정도</b>를 고릅니다. 제미나이는 이 <b>상·중·하 기준</b>을 근거로 씁니다.',v:`
