@@ -2872,13 +2872,15 @@ function dupWhitelistText(){if(S.ck!=='subject')return Object.values(E.AXES).fla
 function dupCheck(list,planText){
   const WL=new Set(String(planText||'').split(/\s+/).map(wnorm).filter(Boolean));
   const docs=list.map(d=>{const raw=String(d.text||'').split(/\s+/).filter(Boolean);const n=raw.map(wnorm);return {no:d.no,raw,n,wl:n.map(w=>WL.has(w)||w.length<=1)}});
-  // 4어절 창: 서술부(평가계획에 없는 말)가 2어절 이상 들어 있어야 셈
+  // 문장마다(마침표에서 끊음) 평가계획 용어를 뺀 서술부 어절만 이어서, 그 서술부가 4어절 이상 같을 때만 중복
+  docs.forEach(d=>{d.seq=[];let sid=0;d.raw.forEach((w,i)=>{if(!d.wl[i])d.seq.push({i,w:d.n[i],sid});if(/[.!?。]$/.test(w))sid++})});
+  const gram=(d,k)=>{const a=d.seq.slice(k,k+4);return a.length===4&&a[0].sid===a[3].sid?a.map(x=>x.w).join(' '):null};
   const owners=new Map();
-  docs.forEach(d=>{for(let i=0;i+4<=d.n.length;i++){if(d.wl.slice(i,i+4).filter(x=>!x).length<2)continue;const k=d.n.slice(i,i+4).join(' ');if(!owners.has(k))owners.set(k,new Set());owners.get(k).add(d.no)}});
+  docs.forEach(d=>{for(let k=0;k+4<=d.seq.length;k++){const g=gram(d,k);if(!g)continue;if(!owners.has(g))owners.set(g,new Set());owners.get(g).add(d.no)}});
   const out=new Map();const add=(no,m)=>{if(!out.has(no))out.set(no,[]);out.get(no).push(m)};
-  docs.forEach(d=>{let run=null;const flush=()=>{if(run){add(d.no,`[${d.raw.slice(run.a,run.b).join(' ')}] — ${[...run.with].sort((x,y)=>x-y).map(x=>x+'번').join(', ')}과 겹침`);run=null}};
-    for(let i=0;i+4<=d.n.length;i++){const k=d.n.slice(i,i+4).join(' ');const o=owners.get(k);const others=o&&d.wl.slice(i,i+4).filter(x=>!x).length>=2?[...o].filter(x=>x!==d.no):[];
-      if(others.length){if(run&&i<=run.b){run.b=i+4;others.forEach(x=>run.with.add(x))}else{flush();run={a:i,b:i+4,with:new Set(others)}}}}
+  docs.forEach(d=>{let run=null;const flush=()=>{if(run){const a=d.seq[run.a].i,b=d.seq[run.b-1].i;add(d.no,`[${d.raw.slice(a,b+1).join(' ')}] — ${[...run.with].sort((x,y)=>x-y).map(x=>x+'번').join(', ')}과 겹침`);run=null}};
+    for(let k=0;k+4<=d.seq.length;k++){const g=gram(d,k);const o=g&&owners.get(g);const others=o?[...o].filter(x=>x!==d.no):[];
+      if(others.length){if(run&&k<=run.b&&d.seq[k].sid===d.seq[run.a].sid){run.b=k+4;others.forEach(x=>run.with.add(x))}else{flush();run={a:k,b:k+4,with:new Set(others)}}}}
     flush()});
   // 문장 유사도: 평가계획 용어를 뺀 낱말 겹침 60% 이상
   const sets=docs.map(d=>new Set(d.n.filter((w,i)=>!d.wl[i])));
