@@ -2641,8 +2641,8 @@ function planFromGrid(g){
   if(best<3)return [];
   const first=rows.findIndex(r=>LV_LABEL.test(r[L]||''));
   const head=rows.slice(Math.max(0,first-3),first).reduce((a,r)=>a.map((v,i)=>(v+' '+(r[i]||'')).trim()),Array(W).fill(''));
-  const col=re=>head.findIndex((h,i)=>i!==L&&re.test(h));
-  const cC=col(/성취\s*기준|코드/),cE=col(/평가\s*(요소|목표|내용|과제)|학습\s*(목표|내용)/),cM=col(/평가\s*방법|방법/);
+  const col=(...res)=>{for(const re of res){const k=head.findIndex((h,i)=>i!==L&&h.length<=40&&re.test(h));if(k>=0)return k}return -1};
+  const cC=col(/^성취\s*기준$/,/성취\s*기준|코드/),cE=col(/^평가\s*(내용|요소)/,/평가\s*(요소|목표|내용|과제)|학습\s*(목표|내용)/),cM=col(/^평가\s*방법$/,/평가\s*방법|방법/);
   const out=[];let cur=null;
   rows.slice(first).forEach(r=>{
     const lab=r[L]||'';if(!LV_LABEL.test(lab))return;
@@ -2689,36 +2689,95 @@ async function gridsFromHwp(buf){
     while(stack.length)tables.push(stack.pop().grid)});
   return tables.map(g=>g.map(r=>Array.from(r||[],c=>c&&typeof c==='object'?c.txt.join(' '):(c||''))));
 }
+// PDF: 표 테두리 선으로 칸·줄·병합 칸을 되살림 (학교 평가계획 PDF는 보통 선이 있음)
+// 줄이 낱말 중간에서 끊겼는지: 앞줄 끝 낱말이 한 글자이거나, 뒷줄 첫 낱말이 조사·어미로 시작
+const midWord=(prev,next)=>{const a=(prev.match(/(\S+)\s*$/)||['',''])[1],b=(next.match(/^\S+/)||[''])[0];if(!/[가-힣]$/.test(a)||!/^[가-힣]/.test(b))return false;const core=b.replace(/[.,]$/,'');return core.length<=2&&/^(의|을|를|이|가|은|는|에|와|과|도|로|다|기|고|며|서|지|여|해)/.test(core)||core.length<=4&&/^(료|론|움|련|할|함|한|게|하|며)/.test(core)};
+async function pdfRuledGrids(page,OPS){
+  const ol=await page.getOperatorList();const tc=await page.getTextContent();
+  const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+  let ctm=[1,0,0,1,0,0];const st=[];const V=[],Hs=[];
+  const P=(x,y)=>[ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]];
+  const seg=(a,b)=>{const dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]);if(dx<1.5&&dy>3)V.push({x:(a[0]+b[0])/2,y0:Math.min(a[1],b[1]),y1:Math.max(a[1],b[1])});else if(dy<1.5&&dx>3)Hs.push({y:(a[1]+b[1])/2,x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0])})};
+  for(let i=0;i<ol.fnArray.length;i++){const fn=ol.fnArray[i],a=ol.argsArray[i];
+    if(fn===OPS.save)st.push(ctm.slice());else if(fn===OPS.restore)ctm=st.pop()||[1,0,0,1,0,0];else if(fn===OPS.transform)ctm=mul(ctm,a);
+    else if(fn===OPS.constructPath){const ops=a[0],cs=a[1];let k=0,cur=null,start=null;
+      ops.forEach(op=>{if(op===OPS.moveTo){cur=P(cs[k],cs[k+1]);start=cur;k+=2}else if(op===OPS.lineTo){const p=P(cs[k],cs[k+1]);k+=2;if(cur)seg(cur,p);cur=p}
+        else if(op===OPS.rectangle){const x=cs[k],y=cs[k+1],w=cs[k+2],h=cs[k+3];k+=4;const p0=P(x,y),p1=P(x+w,y),p2=P(x+w,y+h),p3=P(x,y+h);
+          if(Math.abs(p2[0]-p0[0])<1.5||Math.abs(p2[1]-p0[1])<1.5){seg(p0,p2)}else{seg(p0,p1);seg(p1,p2);seg(p2,p3);seg(p3,p0)}}
+        else if(op===OPS.curveTo){k+=6}else if(op===OPS.curveTo2||op===OPS.curveTo3){k+=4}else if(op===OPS.closePath){if(cur&&start)seg(cur,start);cur=start}})}}
+  if(V.length<3||Hs.length<3)return [];
+  const uniq=(arr,tol)=>{const o=[];arr.sort((a,b)=>a-b).forEach(v=>{if(!o.length||v-o[o.length-1]>tol)o.push(v)});return o};
+  const items=tc.items.filter(t=>t.str.trim()).map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],w:t.width,h:Math.abs(t.transform[3])||9}));
+  // 표 영역 = 세로선들의 묶음(겹치는 y 범위) 하나하나
+  const xs=uniq(V.map(v=>v.x),2),ys=uniq(Hs.map(h=>h.y),2);
+  if(xs.length<3)return [];
+  // 띠(가로선 사이)마다 그 높이에 실제로 있는 세로선만 칸 경계로 → 위아래로 가로선이 없으면 이어 붙임(병합 칸)
+  const bands=ys.slice().sort((a,b)=>b-a);const open={},cells=[];
+  const hasH=(y,x0,x1)=>Hs.some(h=>Math.abs(h.y-y)<2&&h.x0<=x0+2&&h.x1>=x1-2);
+  for(let b=0;b<bands.length-1;b++){const top=bands[b],bot=bands[b+1];if(top-bot<3)continue;const mid=(top+bot)/2;
+    const act=xs.map((x,i)=>({x,i})).filter(o=>V.some(v=>Math.abs(v.x-o.x)<2&&v.y0-1<=mid&&v.y1+1>=mid));
+    const seen=new Set();
+    for(let a=0;a<act.length-1;a++){const L=act[a],R=act[a+1];const key=L.i+'-'+R.i;seen.add(key);
+      const prev=open[key];if(prev&&!hasH(top,L.x,R.x)){prev.bot=bot}else{const c={k:L.i,k2:R.i,x0:L.x,x1:R.x,top,bot};cells.push(c);open[key]=c}}
+    Object.keys(open).forEach(k=>{if(!seen.has(k))delete open[k]})}
+  cells.forEach(c=>{const its=items.filter(t=>{const cx=t.x+Math.min(t.w,4)/2,cy=t.y+t.h*.3;return cx>=c.x0&&cx<c.x1&&cy<c.top&&cy>c.bot}).sort((a,b)=>b.y-a.y||a.x-b.x);
+    let s='',p=null;its.forEach(t=>{if(p){const same=Math.abs(p.y-t.y)<t.h*.4;s+=same?(t.x-(p.x+p.w)>t.h*.15?' ':''):(midWord(s,t.s)?'':' ')}s+=t.s;p=t});c.s=s.replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim()});
+  const rIdx=y=>bands.findIndex(v=>Math.abs(v-y)<0.01);
+  const grid=[];cells.forEach(c=>{const r0=rIdx(c.top),r1=rIdx(c.bot);for(let r=r0;r<Math.max(r1,r0+1);r++){grid[r]=grid[r]||[];for(let x=0;x<xs.length-1;x++)grid[r][x]=grid[r][x]||''}grid[r0][c.k]=c.s});
+  // 빈 줄 빼기
+  return [grid.filter(r=>r&&r.some(Boolean)).map(r=>Array.from(r,c=>c||''))];
+}
 async function gridsFromPdf(buf){
   if(!(await needLib(PDFJS_URL,'pdfjsLib')))return null;
   pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
   const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;const grids=[];let carry=null;
   for(let pn=1;pn<=doc.numPages;pn++){
-    const tc=await (await doc.getPage(pn)).getTextContent();
+    const page=await doc.getPage(pn);
+    try{const rg=await pdfRuledGrids(page,pdfjsLib.OPS);if(rg.length&&rg.some(g=>planFromGrid(g).length)){grids.push(...rg);continue}}catch(e){}
+    const tc=await page.getTextContent();
     const it=tc.items.filter(i=>i.str!=null).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||10}));
-    // 줄 묶기 → 글자 이어 붙여 덩어리(run)로
+    // 줄 묶기
     it.sort((a,b)=>b.y-a.y||a.x-b.x);const lines=[];
-    it.forEach(t=>{let ln=lines.find(l=>Math.abs(l.y-t.y)<t.h*.4);if(!ln){ln={y:t.y,h:t.h,items:[]};lines.push(ln)}ln.items.push(t)});
-    lines.sort((a,b)=>b.y-a.y);
-    lines.forEach(l=>{l.items.sort((a,b)=>a.x-b.x);l.runs=[];l.items.filter(t=>t.s.trim()).forEach(t=>{const r=l.runs[l.runs.length-1];const gap=r?t.x-(r.x+r.w):99;if(r&&gap<t.h*.5){r.s+=(gap>t.h*.15?' ':'')+t.s;r.w=t.x+t.w-r.x}else l.runs.push({s:t.s,x:t.x,w:t.w})});l.runs.forEach(r=>r.s=clean(r.s));l.runs=l.runs.filter(r=>r.s)});
-    // 머리글 줄: 수준 낱말 또는 '성취기준' 등이 많은 줄
-    const isHead=l=>l.runs.filter(r=>/성취\s*기준|평가\s*(요소|방법|기준|내용|목표)|^(매우\s*잘함|잘함|보통|노력\s*요함|상|중|하)$/.test(r.s)).length>=3;
+    it.filter(t=>t.s.trim()).forEach(t=>{let ln=lines.find(l=>Math.abs(l.y-t.y)<t.h*.4);if(!ln){ln={y:t.y,h:t.h,items:[]};lines.push(ln)}ln.items.push(t)});
+    lines.sort((a,b)=>b.y-a.y);lines.forEach(l=>{l.items.sort((a,b)=>a.x-b.x);l.text=clean(l.items.map(t=>t.s).join(''))});
+    // 머리글 줄: 표 머리말 낱말이 3가지 이상
+    const KW=[/성취기준/,/평가(요소|내용|목표)/,/평가기준/,/평가방법|방법/,/시기/,/영역/,/단원/,/^(매우잘함|잘함)$|잘함/,/보통/,/노력요함/];
+    const isHead=l=>{const t=l.text.replace(/\s/g,'');return KW.filter(re=>re.test(t)).length>=3};
     let hi=lines.findIndex(isHead);if(hi<0&&!carry)continue;
-    let hEnd,cols,H,colOf;
+    let hEnd,cols,H;
+    const colOfIn=(cs,x)=>{let k=0;while(k+1<cs.length&&x>=cs[k+1]-2)k++;return k};
     if(hi>=0){
-    // 머리글 아래 짧은 줄(예: '방법')은 머리글에 붙임
-    hEnd=hi;while(hEnd+1<lines.length&&lines[hEnd+1].runs.length&&lines[hEnd+1].runs.every(r=>r.s.length<=5&&!CODE_RE.test(r.s))&&lines[hi].y-lines[hEnd+1].y<lines[hi].h*2.6)hEnd++;
-    const starts=lines.slice(hEnd+1).flatMap(l=>l.runs.map(r=>r.x)).sort((a,b)=>a-b);const cl=[];
-    starts.forEach(x=>{const c=cl[cl.length-1];if(c&&x-c.x1<5){c.x1=x;c.n++}else cl.push({x0:x,x1:x,n:1})});
-    const need=Math.max(2,Math.floor(lines.length/12));cols=cl.filter(c=>c.n>=need).map(c=>c.x0);
-    const hr=lines.slice(hi,hEnd+1).flatMap(l=>l.runs);if(cols.length<2)cols=hr.map(r=>r.x).sort((a,b)=>a-b);
-    colOf=x=>{let k=0;while(k+1<cols.length&&x>=cols[k+1]-4)k++;return k};
-    H=Array(cols.length).fill('');hr.forEach(r=>{const k=colOf(r.x+r.w/2);H[k]=(H[k]+r.s).replace(/\s+/g,'')});
-    carry={cols,H};
-    }else{hEnd=-1;({cols,H}=carry);colOf=x=>{let k=0;while(k+1<cols.length&&x>=cols[k+1]-4)k++;return k}}
-    const body=lines.slice(hEnd+1).map(l=>{const row=Array(cols.length).fill('');l.runs.forEach(r=>{const k=colOf(r.x);row[k]=(row[k]+' '+r.s).trim()});return {y:l.y,h:l.h,row}});
+      hEnd=hi;while(hEnd+1<lines.length&&lines[hEnd+1].items.length<=6&&!CODE_RE.test(lines[hEnd+1].text)&&lines[hi].y-lines[hEnd+1].y<lines[hi].h*2.6)hEnd++;
+      // 칸 시작: 여러 줄에서 되풀이되는 '줄 안 첫 글자' 위치(앞 글자와 떨어진 곳)
+      const bodyL=lines.slice(hEnd+1);const st=[];
+      bodyL.forEach(l=>l.items.forEach((t,n)=>{const p=l.items[n-1];if(!p||t.x-(p.x+p.w)>1)st.push(t.x)}));st.sort((a,b)=>a-b);
+      const cl=[];st.forEach(x=>{const c=cl[cl.length-1];if(c&&x-c.x1<=2.5){c.x1=x;c.n++}else cl.push({x0:x,x1:x,n:1})});
+      const need=Math.max(3,Math.round(bodyL.length*.08));cols=[];
+      cl.filter(c=>c.n>=need).forEach(c=>{if(!cols.length||c.x0-cols[cols.length-1]>=12)cols.push(c.x0)});
+      if(cols.length<2)continue;
+      H=Array(cols.length).fill('');lines.slice(hi,hEnd+1).forEach(l=>l.items.forEach(t=>{const k=colOfIn(cols,t.x+t.w/2);H[k]+=t.s}));H=H.map(h=>h.replace(/\s+/g,''));
+      carry={cols,H};
+    }else{hEnd=-1;({cols,H}=carry)}
+    const colOf=x=>colOfIn(cols,x);
+    // 줄 → 칸별 글자 (앞 글자와 띄어 있으면 띄어쓰기)
+    lines.forEach(l=>{l.cells=Array(cols.length).fill('');let prev=Array(cols.length).fill(null);
+      l.items.forEach(t=>{const k=colOf(t.x),p=prev[k];l.cells[k]+=(p&&t.x-(p.x+p.w)>t.h*.15?' ':'')+t.s;prev[k]=t});l.cells=l.cells.map(clean)});
+    const body=lines.slice(hEnd+1).map(l=>({y:l.y,h:l.h,row:l.cells}));
     const vertical=body.filter(b=>b.row.some(c=>LV_LABEL.test(c))).length>=3&&!H.some(h=>/^(잘함|보통|노력요함|상|중|하)$/.test(h));
     const gaps=body.slice(1).map((b,i)=>body[i].y-b.y).filter(g=>g>0).sort((a,b)=>a-b);const med=gaps[Math.floor(gaps.length/2)]||12;
+    if(vertical){
+      // 세로형: ◎○△ 기호는 기준 글의 가운데 높이에 있음 → 기호 사이 중간선으로 범위를 나눔
+      const L=body.map(b=>b.row.findIndex(c=>LV_LABEL.test(c))).find(k=>k>=0);
+      const runs=lines.slice(hEnd+1).flatMap(l=>l.cells.map((c,k)=>({y:l.y,x:cols[k],s:c,k})).filter(r=>r.s));
+      const labs=runs.filter(r=>r.k===L&&LV_LABEL.test(r.s)).sort((a,b)=>b.y-a.y);
+      const top=i=>i===0?1e9:(labs[i-1].y+labs[i].y)/2,bot=i=>i===labs.length-1?-1e9:(labs[i].y+labs[i+1].y)/2;
+      const textIn=(k,hi,lo)=>runs.filter(r=>r.k===k&&r.y<=hi&&r.y>lo).sort((a,b)=>b.y-a.y||a.x-b.x).map(r=>r.s).join(' ');
+      const groups=[];labs.forEach((lb,i)=>{const key=lvKey(lb.s);let g=groups[groups.length-1];if(!g||key==='A'||key==='VA'&&!g.seen.VA||g.seen[key]){g={idx:[],seen:{}};groups.push(g)}g.idx.push(i);g.seen[key]=1});
+      const out=[H];
+      groups.forEach(g=>{const hiY=top(g.idx[0]),loY=bot(g.idx[g.idx.length-1]);
+        g.idx.forEach((i,n)=>{const row=Array(cols.length).fill('');if(n===0)cols.forEach((_,k)=>{if(k!==L&&k!==L+1)row[k]=textIn(k,hiY,loY)});row[L]=labs[i].s;row[L+1]=textIn(L+1,top(i),bot(i));out.push(row)})});
+      grids.push(out);continue;
+    }
     const out=[H];let cur=null,prevY=null;
     body.forEach(b=>{
       const gap=prevY==null?99:prevY-b.y;prevY=b.y;
