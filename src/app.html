@@ -349,6 +349,7 @@ dialog.howto[open]{display:flex;flex-direction:column}
 .pp:not(.on){opacity:.75}.pp:not(.on):hover{opacity:1;border-color:var(--accent)}
 .pp:not(.on)::after{content:"이 방법으로 바꾸기 →";font-size:12.5px;font-weight:900;color:var(--accent);margin-top:2px}
 .plist ol{margin:0;padding-left:22px;display:grid;gap:4px;font-size:14.5px}.plist li span{margin-right:6px}.plist li .btn{padding:0 8px;min-height:26px}
+.pcrit{margin:2px 0 4px;font-size:13px}.pcrit summary{cursor:pointer;color:var(--muted);font-weight:700}.pcrit div{margin:2px 0 0 4px;color:var(--muted)}
 </style>
 
 <header class="board pad">
@@ -1129,7 +1130,7 @@ function mineList(){return String(S.gmine[S.gkind]||'').split(/[,\n、]+/).map(x
 function makeProto(){return []} // 앱 안 규칙 문장(원형)은 쓰지 않음: 제미나이가 기준에서 바로 씀
 function gCtx(){
   const base={kind:S.gkind,per:S.gper,keywords:kwSel(),mine:mineList(),protos:[]};
-  if(S.gkind==='subject'){ensureItems();return Object.assign(base,{grade:S.sg,sem:S.ss,subject:S.sj,items:S.items||[],limit:S.limit||0})}
+  if(S.gkind==='subject'){ensureItems();return Object.assign(base,{grade:S.sg,sem:S.ss,subject:S.sj,items:S.items||[],anchors:anchors(S.items),limit:S.limit||0})}
   const bk=E.BANK[E.band(S.bg)]||{};const items=['life','per','learn'].map(a=>S.gbeh[a]).filter(v=>v&&v.area).map(v=>({area:v.area,level:v.lv||'뛰어남',behText:v.beh>=0?(bk[v.area]||[])[v.beh]||'':''}));
   if(S.gbeh.growth)items.push({area:S.gbeh.growth,level:'성장',behText:''});
   return Object.assign(base,{grade:S.bg,profile:{items,traits:[]}});
@@ -1229,7 +1230,7 @@ $('g-screen').addEventListener('click',e=>{
   const kw=e.target.closest('[data-kw]');
   if(kw){const sel=kwSel();const w=kw.dataset.kw;const i=sel.indexOf(w);if(i>=0)sel.splice(i,1);else sel.push(w);save();return renderG2()}
   const id=(e.target.closest('[id]')||{}).id;
-    if(id==='g-next1'){if(S.gkind==='subject'?!(S.items||[]).length:!gCtx().profile.items.length){toast(S.gkind==='subject'?'평가계획을 먼저 넣어 주세요':'영역을 하나 이상 골라 주세요');return}gw=2;renderG();return window.scrollTo({top:0,behavior:'smooth'})}
+    if(id==='g-next1'){if(S.gkind==='subject'&&planBad(S.items).length){toast('상·중 기준이 없는 평가가 있습니다. 평가계획을 다시 넣거나 그 평가를 ✕로 빼 주세요');return}if(S.gkind==='subject'?!(S.items||[]).length:!gCtx().profile.items.length){toast(S.gkind==='subject'?'평가계획을 먼저 넣어 주세요':'영역을 하나 이상 골라 주세요');return}gw=2;renderG();return window.scrollTo({top:0,behavior:'smooth'})}
   if(id==='g-back'){gw=1;return renderG()}
   if(id==='g-back3'){gw=2;return renderG()}
   if(id==='g-next2'){gw=3;gRound=1;gSent=false;gSetup=false;renderG();return window.scrollTo({top:0,behavior:'smooth'})}
@@ -1303,8 +1304,12 @@ function planBoxHTML(n){
       ${cPlanMsg?`<p class="cmsg">${cPlanMsg}</p>`:''}
       <details class="cmore"><summary>한글 파일이 없으면: 표를 복사해 붙이기</summary><p class="hint">엑셀·한글의 평가계획 표를 <b>칸째로 복사</b>해 붙이세요. <b>성취기준 · 평가요소 · 평가방법 · 상 · 중 · 하</b> 칸을 찾습니다.</p><textarea data-pb="paste" style="min-height:100px" placeholder="성취기준	평가요소	평가방법	잘함	보통	노력요함"></textarea><button class="btn pri" type="button" data-pb="go" style="margin-top:6px">${esc(S.sj)} 평가계획으로 넣기</button></details>
       <div class="plist"><div class="row" style="margin:10px 0 6px"><b>평가 목록</b><label style="font-size:14px;font-weight:700">평가 수 <input type="number" data-pb="count" min="1" max="${items.length}" value="${items.length}" style="width:60px"> 개</label><span class="hint" style="margin:0">실제로 평가한 것만 남기세요. 필요 없는 평가는 ✕로 뺍니다.</span></div>
-      <ol>${items.map((it,j)=>`<li><span>${esc(it.e||it.std)}${it.c?` <small class="hint">[${esc(it.c)}]</small>`:''}</span><button type="button" class="btn sm ghost" data-pdrop="${j}" aria-label="평가${j+1} 빼기">✕</button></li>`).join('')}</ol></div></div>`;
+      ${planWarn(items)}
+      <ol>${items.map((it,j)=>`<li><span>${esc(it.e||it.std)}${it.c?` <small class="hint">[${esc(it.c)}]</small>`:' <small style="color:var(--warn)">코드 없음</small>'}${!clean(it.A)||!clean(it.B)?' <small style="color:var(--warn);font-weight:900">상·중 기준 없음</small>':''}</span><button type="button" class="btn sm ghost" data-pdrop="${j}" aria-label="평가${j+1} 빼기">✕</button>
+        <details class="pcrit"><summary>제미나이에 보낼 기준 보기</summary><div><b>상</b> ${esc(it.A||'—')}</div><div><b>중</b> ${esc(it.B||'—')}</div><div><b>하</b> ${esc(it.C||'—')}</div></details></li>`).join('')}</ol></div></div>`;
 }
+function planBad(items){return (items||[]).filter(it=>!clean(it.A)||!clean(it.B))}
+function planWarn(items){const b=planBad(items),nc=(items||[]).filter(it=>!it.c).length;return (b.length?`<div class="warnbox" style="margin:4px 0 8px">상·중 기준 문장이 없는 평가가 <b>${b.length}개</b> 있습니다. 기준이 없으면 제미나이가 내용을 지어냅니다. 평가계획의 <b>상·중·하 기준이 있는 쪽</b>을 넣거나 표를 붙여 주세요.</div>`:'')+(nc?`<p class="hint" style="margin:0 0 6px">성취기준 코드가 없는 평가 ${nc}개는 2022 개정 성취수준을 함께 보낼 수 없습니다.</p>`:'')}
 function planRefresh(){renderC();renderG()}
 document.addEventListener('change',async e=>{const t=e.target,k=t.dataset&&t.dataset.pb;if(!k)return;
   if(k==='hwpx'&&t.files[0]){await readPlanFile(t.files[0]);t.value='';return}
@@ -1366,6 +1371,7 @@ async function readNeisFile(file){
 }
 /* ---- 평가계획 한글(.hwpx) 읽기: 표를 찾아 과목별 평가로 ---- */
 const CODE_SUBJ={'국':'국어','수':'수학','사':'사회','과':'과학','영':'영어','도':'도덕','체':'체육','음':'음악','미':'미술','실':'실과','바':'통합교과','슬':'통합교과','즐':'통합교과'};
+function fill2022(it){const L=it.c&&DATA.levels.find(x=>x.c.replace(/[\[\]\s]/g,'')===it.c.replace(/[\[\]\s]/g,''));if(!L)return it;const o=Object.assign({},it);if(!o.std)o.std=L.t;['A','B','C'].forEach(k=>{if(!clean(o[k]))o[k]=L[k]});return o}
 /* ---- 평가계획 파일 읽기: .hwpx · .hwp · .pdf → 표 → 평가 (모두 브라우저 안에서) ---- */
 const PAKO_URL='https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js',PDFJS_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const LV_LABEL=/^(매우\s*잘함|잘함|보통|노력\s*요함|미흡|상|중|하|◎|○|△)$/;
@@ -1375,7 +1381,8 @@ const clean=c=>String(c||'').replace(/[\u0000-\u001f\u00a0]/g,' ').replace(/\s+/
 function planFromGrid(g){
   const rows=g.map(r=>Array.from(r||[],clean));
   const hi=rows.findIndex(r=>r.filter(c=>LV_LABEL.test(c)).length>=2);
-  if(hi>=0){const got=parsePlan(rows.slice(hi).map(r=>r.join('\t')).join('\n'));if(got.length)return got}
+  const ok=it=>clean(it.A).length>=6&&clean(it.B).length>=6&&it.A!==it.e;
+  if(hi>=0){const got=parsePlan(rows.slice(hi).map(r=>r.join('\t')).join('\n')).filter(ok);if(got.length)return got}
   let L=-1,best=0;const W=Math.max(0,...rows.map(r=>r.length));
   for(let x=0;x<W;x++){const n=rows.filter(r=>LV_LABEL.test(r[x]||'')).length;if(n>best){best=n;L=x}}
   if(best<3)return [];
@@ -1393,7 +1400,7 @@ function planFromGrid(g){
   });
   return out.map(o=>{const m=o.cc.match(CODE_RE);const c=m?m[1].replace(/\s/g,''):'';let std=o.cc.replace(/\[[^\]]*\]/g,' ').replace(/\s+/g,' ').trim();
     const L2=c&&DATA.levels.find(x=>x.c===c);if(!std&&L2)std=L2.t;
-    return {c,std,e:(o.e||std).replace(/[•·▪○]\s*/g,'').trim(),m:o.m,a:'',A:o.lv.A||o.lv.VA||'',B:o.lv.B||'',C:o.lv.C||''}}).filter(it=>it.A||it.B);
+    return {c,std,e:(o.e||std).replace(/[•·▪○]\s*/g,'').trim(),m:o.m,a:'',A:o.lv.A||o.lv.VA||'',B:o.lv.B||'',C:o.lv.C||''}}).filter(it=>clean(it.A).length>=6&&clean(it.B).length>=6);
 }
 async function gridsFromHwpx(buf){
   if(!(await needLib(JSZIP_URL,'JSZip')))return null;
@@ -1432,7 +1439,7 @@ async function gridsFromHwp(buf){
 async function gridsFromPdf(buf){
   if(!(await needLib(PDFJS_URL,'pdfjsLib')))return null;
   pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
-  const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;const grids=[];
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;const grids=[];let carry=null;
   for(let pn=1;pn<=doc.numPages;pn++){
     const tc=await (await doc.getPage(pn)).getTextContent();
     const it=tc.items.filter(i=>i.str!=null).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||10}));
@@ -1443,16 +1450,19 @@ async function gridsFromPdf(buf){
     lines.forEach(l=>{l.items.sort((a,b)=>a.x-b.x);l.runs=[];l.items.filter(t=>t.s.trim()).forEach(t=>{const r=l.runs[l.runs.length-1];const gap=r?t.x-(r.x+r.w):99;if(r&&gap<t.h*.5){r.s+=(gap>t.h*.15?' ':'')+t.s;r.w=t.x+t.w-r.x}else l.runs.push({s:t.s,x:t.x,w:t.w})});l.runs.forEach(r=>r.s=clean(r.s));l.runs=l.runs.filter(r=>r.s)});
     // 머리글 줄: 수준 낱말 또는 '성취기준' 등이 많은 줄
     const isHead=l=>l.runs.filter(r=>/성취\s*기준|평가\s*(요소|방법|기준|내용|목표)|^(매우\s*잘함|잘함|보통|노력\s*요함|상|중|하)$/.test(r.s)).length>=3;
-    const hi=lines.findIndex(isHead);if(hi<0)continue;
+    let hi=lines.findIndex(isHead);if(hi<0&&!carry)continue;
+    let hEnd,cols,H,colOf;
+    if(hi>=0){
     // 머리글 아래 짧은 줄(예: '방법')은 머리글에 붙임
-    let hEnd=hi;while(hEnd+1<lines.length&&lines[hEnd+1].runs.length&&lines[hEnd+1].runs.every(r=>r.s.length<=5&&!CODE_RE.test(r.s))&&lines[hi].y-lines[hEnd+1].y<lines[hi].h*2.6)hEnd++;
-    // 칸 경계: 본문 글자가 시작하는 x를 모아 묶음(본문은 왼쪽 정렬, 머리글은 가운데 정렬이 많음)
+    hEnd=hi;while(hEnd+1<lines.length&&lines[hEnd+1].runs.length&&lines[hEnd+1].runs.every(r=>r.s.length<=5&&!CODE_RE.test(r.s))&&lines[hi].y-lines[hEnd+1].y<lines[hi].h*2.6)hEnd++;
     const starts=lines.slice(hEnd+1).flatMap(l=>l.runs.map(r=>r.x)).sort((a,b)=>a-b);const cl=[];
     starts.forEach(x=>{const c=cl[cl.length-1];if(c&&x-c.x1<5){c.x1=x;c.n++}else cl.push({x0:x,x1:x,n:1})});
-    const need=Math.max(2,Math.floor(lines.length/12));let cols=cl.filter(c=>c.n>=need).map(c=>c.x0);
+    const need=Math.max(2,Math.floor(lines.length/12));cols=cl.filter(c=>c.n>=need).map(c=>c.x0);
     const hr=lines.slice(hi,hEnd+1).flatMap(l=>l.runs);if(cols.length<2)cols=hr.map(r=>r.x).sort((a,b)=>a-b);
-    const colOf=x=>{let k=0;while(k+1<cols.length&&x>=cols[k+1]-4)k++;return k};
-    const H=Array(cols.length).fill('');hr.forEach(r=>{const k=colOf(r.x+r.w/2);H[k]=(H[k]+r.s).replace(/\s+/g,'')});
+    colOf=x=>{let k=0;while(k+1<cols.length&&x>=cols[k+1]-4)k++;return k};
+    H=Array(cols.length).fill('');hr.forEach(r=>{const k=colOf(r.x+r.w/2);H[k]=(H[k]+r.s).replace(/\s+/g,'')});
+    carry={cols,H};
+    }else{hEnd=-1;({cols,H}=carry);colOf=x=>{let k=0;while(k+1<cols.length&&x>=cols[k+1]-4)k++;return k}}
     const body=lines.slice(hEnd+1).map(l=>{const row=Array(cols.length).fill('');l.runs.forEach(r=>{const k=colOf(r.x);row[k]=(row[k]+' '+r.s).trim()});return {y:l.y,h:l.h,row}});
     const vertical=body.filter(b=>b.row.some(c=>LV_LABEL.test(c))).length>=3&&!H.some(h=>/^(잘함|보통|노력요함|상|중|하)$/.test(h));
     const gaps=body.slice(1).map((b,i)=>body[i].y-b.y).filter(g=>g>0).sort((a,b)=>a-b);const med=gaps[Math.floor(gaps.length/2)]||12;
@@ -1476,7 +1486,7 @@ async function readPlanFile(file){
   catch(e){const why={password:'암호가 걸린 한글 파일입니다. 암호를 풀고 다시 저장해 넣어 주세요.',distribution:'배포용(읽기 전용) 한글 파일은 읽을 수 없습니다. 한글에서 다른 이름으로 저장(HWPX)해 넣어 주세요.'}[e.message]||'파일을 열지 못했습니다. 한글에서 HWPX로 저장하거나 아래 표 붙여넣기를 써 주세요.';cPlanMsg=`<span style="color:var(--warn)">${why}</span>`;return planRefresh()}
   if(grids===null){if(!['pdf','hwpx','hwp'].includes(kind))cPlanMsg='<span style="color:var(--warn)">.hwpx, .hwp, .pdf 파일만 넣을 수 있습니다.</span>';return planRefresh()}
   const bySubj={};let found=0;
-  grids.forEach(g=>{const items=planFromGrid(g);if(!items.length)return;const k=(items.find(it=>it.c)||{}).c;const sj=k?CODE_SUBJ[(k.match(/^\d{1,2}([가-힣])/)||[])[1]]:'';const key=sj||'?';(bySubj[key]=bySubj[key]||[]).push(...items);found+=items.length});
+  grids.forEach(g=>{const items=planFromGrid(g).map(fill2022);if(!items.length)return;const k=(items.find(it=>it.c)||{}).c;const sj=k?CODE_SUBJ[(k.match(/^\d{1,2}([가-힣])/)||[])[1]]:'';const key=sj||'?';(bySubj[key]=bySubj[key]||[]).push(...items);found+=items.length});
   if(!found){cPlanMsg=`<span style="color:var(--warn)">${kind==='pdf'?'PDF에서':'이 파일에서'} 상·중·하(잘함·보통·노력요함) 기준이 있는 표를 찾지 못했습니다.${kind==='pdf'?' PDF는 표 모양에 따라 못 읽을 수 있어요. 한글 파일을 넣거나':''} 아래 ‘표를 복사해 붙이기’를 써 주세요.</span>`;return planRefresh()}
   S.plans=S.plans||{};const names=[];
   Object.entries(bySubj).forEach(([sj,items])=>{const s2=sj==='?'?S.sj:sj;S.plans[`${S.sg}-${S.ss}-${s2}`]=items;names.push(`${s2} ${items.length}개`)});
@@ -1526,7 +1536,8 @@ function cRows(){
     else{const f=S.bform[no];if(!bHas(f))continue;rows.push({no,life:bRowText(f,'life'),per:bRowText(f,'per'),learn:bRowText(f,'learn'),growth:f.growth||'',memo:maskNames(f.memo||'')})}
   }return rows;
 }
-function cCtx(){return S.ck==='subject'?(ensureItems(),{kind:'subject',grade:S.sg,sem:S.ss,subject:S.sj,items:S.items||[],limit:S.limit||0}):{kind:'behavior',grade:S.bg}}
+function anchors(items){const seen=new Set(),out=[];(items||[]).forEach(it=>{String([it.c,it.std].join(' ')).replace(/\[?(\d{1,2}[가-힣]{1,3}\d{2}-\d{2})\]?/g,(m,c)=>{if(seen.has(c))return;seen.add(c);const L=DATA.levels.find(x=>x.c.replace(/[\[\]]/g,'')===c);if(L)out.push(L)})});return out}
+function cCtx(){return S.ck==='subject'?(ensureItems(),{kind:'subject',grade:S.sg,sem:S.ss,subject:S.sj,items:S.items||[],anchors:anchors(S.items),limit:S.limit||0}):{kind:'behavior',grade:S.bg}}
 function cBatches(){const rows=cRows(),b=[];for(let i=0;i<rows.length;i+=CBATCH){const part=rows.slice(i,i+CBATCH);b.push({rows:part,label:`${part[0].no}~${part[part.length-1].no}번`,first:i===0})}return b}
 
 /* ---- 결과 읽기 · 점검 ---- */
@@ -1643,7 +1654,7 @@ $('v-class').addEventListener('click',e=>{
   const cb=e.target.closest('[data-cb]');if(cb){const i=+cb.dataset.cb;const b=cBatches()[i];copy(H.classPrompt(cCtx(),b.rows,b));cSent[i]=true;setTimeout(renderC2,0);return}
   const rf=e.target.closest('[data-refix]');if(rf){const no=+rf.dataset.refix;const r=cTable().find(x=>x.no===no);copy(r.text?H.fixPrompt(no,r.issues?`확인할 점: ${r.issues}`:'표현을 새로 바꿔서.',r.text):H.fixPrompt(no,'앞에서 빠졌어. 앞의 자료대로 써 줘.',''));toast(`${no}번 고쳐 달라는 말을 복사했습니다. 같은 채팅에 붙이세요`);return}
   const id=(e.target.closest('[id]')||{}).id;
-  if(id==='c-next1'){if(!cRows().length){toast(S.ck==='subject'?'나이스 결과를 넣거나 칸을 눌러 결과를 채워 주세요':'학생마다 영역을 하나 이상 골라 주세요');return}cStep=2;renderC();window.scrollTo({top:0,behavior:'smooth'})}
+  if(id==='c-next1'){if(S.ck==='subject'&&planBad(S.items).length){toast('상·중 기준이 없는 평가가 있습니다. 평가계획을 다시 넣거나 그 평가를 ✕로 빼 주세요');return}if(!cRows().length){toast(S.ck==='subject'?'나이스 결과를 넣거나 칸을 눌러 결과를 채워 주세요':'학생마다 영역을 하나 이상 골라 주세요');return}cStep=2;renderC();window.scrollTo({top:0,behavior:'smooth'})}
   else if(id==='c-next2'){cStep=3;renderC();window.scrollTo({top:0,behavior:'smooth'})}
   else if(id==='c-back'){cStep=1;renderC()}
   else if(id==='c-back2'){cStep=2;renderC()}
