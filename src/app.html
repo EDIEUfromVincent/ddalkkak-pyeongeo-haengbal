@@ -1605,6 +1605,28 @@ function readResults(text){
   String(text||'').split(/\r?\n/).forEach(l=>{const m=l.replace(/^\s*\|/,'').match(/^\s*(\d{1,2})\s*(?:번)?\s*[|:.)\t]\s*(.{10,})$/);if(!m)return;let t=m[2].replace(/\s*\|\s*$/,'').trim();if(/^평어$|^번호/.test(t))return;res[+m[1]]=t;n++});
   save();return n;
 }
+/* ---- 학생 간 중복 검사: 평가계획 용어는 빼고, 서술부 겹침만 · 연속 구절은 한 건으로 · 겹친 번호 표시 ---- */
+const JOSA=/(에서는|에서|으로써|으로|에게|까지|부터|처럼|보다|이며|이고|하며|하고|은|는|이|가|을|를|의|과|와|에|로|도|만|및)$/;
+const wnorm=w=>{w=w.replace(/[^가-힣A-Za-z0-9]/g,'');const b=w.replace(JOSA,'');return b.length>=1?b:w};
+function dupWhitelistText(){if(S.ck!=='subject')return Object.values(E.AXES).flat().join(' ')+' '+Object.values(E.BANK[E.band(S.bg)]||{}).flat().join(' ');
+  return (S.items||[]).map(it=>[it.std,it.e,it.A,it.B,it.C,it.m].join(' ')).join(' ')+' '+anchors(S.items).map(a=>[a.t,a.A,a.B,a.C].join(' ')).join(' ')}
+function dupCheck(list,planText){
+  const WL=new Set(String(planText||'').split(/\s+/).map(wnorm).filter(Boolean));
+  const docs=list.map(d=>{const raw=String(d.text||'').split(/\s+/).filter(Boolean);const n=raw.map(wnorm);return {no:d.no,raw,n,wl:n.map(w=>WL.has(w)||w.length<=1)}});
+  // 4어절 창: 서술부(평가계획에 없는 말)가 2어절 이상 들어 있어야 셈
+  const owners=new Map();
+  docs.forEach(d=>{for(let i=0;i+4<=d.n.length;i++){if(d.wl.slice(i,i+4).filter(x=>!x).length<2)continue;const k=d.n.slice(i,i+4).join(' ');if(!owners.has(k))owners.set(k,new Set());owners.get(k).add(d.no)}});
+  const out=new Map();const add=(no,m)=>{if(!out.has(no))out.set(no,[]);out.get(no).push(m)};
+  docs.forEach(d=>{let run=null;const flush=()=>{if(run){add(d.no,`[${d.raw.slice(run.a,run.b).join(' ')}] — ${[...run.with].sort((x,y)=>x-y).map(x=>x+'번').join(', ')}과 겹침`);run=null}};
+    for(let i=0;i+4<=d.n.length;i++){const k=d.n.slice(i,i+4).join(' ');const o=owners.get(k);const others=o&&d.wl.slice(i,i+4).filter(x=>!x).length>=2?[...o].filter(x=>x!==d.no):[];
+      if(others.length){if(run&&i<=run.b){run.b=i+4;others.forEach(x=>run.with.add(x))}else{flush();run={a:i,b:i+4,with:new Set(others)}}}}
+    flush()});
+  // 문장 유사도: 평가계획 용어를 뺀 낱말 겹침 60% 이상
+  const sets=docs.map(d=>new Set(d.n.filter((w,i)=>!d.wl[i])));
+  for(let i=0;i<docs.length;i++)for(let j=i+1;j<docs.length;j++){const A=sets[i],B=sets[j];if(A.size<4||B.size<4)continue;let c=0;A.forEach(w=>{if(B.has(w))c++});const jac=c/(A.size+B.size-c);
+    if(jac>=.6){add(docs[i].no,`표현이 ${docs[j].no}번과 거의 같음(${Math.round(jac*100)}%)`);add(docs[j].no,`표현이 ${docs[i].no}번과 거의 같음(${Math.round(jac*100)}%)`)}}
+  return out;
+}
 function cAnalyze(){
   const res=cRes(),rows=cRows(),byNo=Object.fromEntries(rows.map(r=>[r.no,r]));
   const nos=Object.keys(res).map(Number).sort((a,b)=>a-b);
@@ -1612,8 +1634,10 @@ function cAnalyze(){
   const issues={};const add=(no,t)=>{(issues[no]=issues[no]||[]).push(t)};
   chk.problems.forEach(p=>{String(p.no).split(', ').forEach(no=>{
     const r=byNo[no];
+    if(/4어절|상투어/.test(p.why))return; // 중복은 아래 dupCheck가 따로 봄
     if(/^최상급/.test(p.why)&&r&&(S.ck==='subject'?r.levels.includes('A'):[r.life,r.per,r.learn].some(x=>/뛰어남/.test(x))))return;
     add(+no,`${p.phrase} — ${p.why.replace(/\(.*?\)/g,'').replace(/[.\s]+$/,'').slice(0,40)}`)})});
+  dupCheck(nos.map(no=>({no,text:res[no]})),dupWhitelistText()).forEach((list,no)=>list.forEach(m=>add(no,m)));
   const memoOK={};
   rows.forEach(r=>{const t=res[r.no];if(!t)return;const memo=(r.memo||'').trim();if(!memo)return;
     const toks=memo.split(/[\s,.]+/).map(w=>w.replace(/(을|를|이|가|은|는|에|에서|에게|와|과|도|로|으로|함|했음|하였음)$/,'')).filter(w=>w.length>=2);
